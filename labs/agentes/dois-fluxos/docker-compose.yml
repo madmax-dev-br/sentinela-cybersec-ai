@@ -1,0 +1,12 @@
+name: sentinela-dois-fluxos
+services:
+  agente:
+    build: .
+    container_name: sentinela-dois-fluxos
+    init: true
+    # Sem rede: a caixa de entrada e o envio são simulados na memória.
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./agente:/agente:ro

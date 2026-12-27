@@ -1,0 +1,12 @@
+name: sentinela-cliente-mcp
+services:
+  cliente:
+    build: .
+    container_name: sentinela-cliente-mcp
+    init: true
+    # Sem rede: os servidores MCP são processos locais, dentro do container.
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./cliente:/cliente:ro
