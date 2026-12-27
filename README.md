@@ -26,7 +26,7 @@ Plataforma interativa completa de **Cibersegurança Moderna com foco em Seguran�
 - **Laboratório de agentes e MCP em Docker** ([`labs/agentes/`](labs/agentes/)): um servidor MCP que muda depois da aprovação e um agente de e-mails que precisa ser separado em dois fluxos. Roda sem rede e sem modelo real.
 - **Laboratório de Segurança em IA**: Prompt Injection, Trace visual de Indirect IPI (EchoLeak), Inspetor MCP Tool Poisoning / Rug Pull, Calibrador de Guardrails (ASR vs FPR) e Auditoria Interativa de Código.
 - **278 Flashcards com Repetição Espaçada (SM-2)**: Fichas 3D com atalhos de teclado e criação de cartões próprios.
-- **Exame de Certificação (60 questões, 80 minutos) + Certificado imprimível**.
+- **Exame de Certificação (60 questões, 80 minutos) + Certificado imprimível**, com a prova salva no navegador para continuar depois.
 - **Checklist de Segurança de IA em Produção** (exportável em `.md`) + Manual de Comandos CLI.
 
 ## Executar localmente

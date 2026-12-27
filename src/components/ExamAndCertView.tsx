@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Clock, Play, RotateCcw, Printer, Check, X } from 'lucide-react';
 import { examQuestions } from '../data/examAndChecklistData';
 import { totalCourseDurationMin, formatDuration } from '../data/curriculum';
 import { shuffleIndices } from '../utils/quiz';
+import { clearRunningExam, loadRunningExam, saveRunningExam } from '../utils/examStorage';
 import { FormattedText } from './FormattedText';
 
 const EXAM_MINUTES = 80;
@@ -25,35 +26,29 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [optionOrders, setOptionOrders] = useState<Record<string, number[]>>({});
   const [secondsLeft, setSecondsLeft] = useState(EXAM_MINUTES * 60);
-  const answersRef = useRef<Record<string, number>>({});
 
-  useEffect(() => {
-    answersRef.current = answers;
-  }, [answers]);
-
-  const finalizeWithAnswers = (submittedAnswers: Record<string, number>) => {
-    const correct = examQuestions.filter(
-      (q) => submittedAnswers[q.id] === q.correctIndex
-    ).length;
-    const pct = Math.round((correct / examQuestions.length) * 100);
-    onFinishExam(pct);
+  const finalizeExam = () => {
+    const correct = examQuestions.filter((q) => answers[q.id] === q.correctIndex).length;
+    clearRunningExam();
+    onFinishExam(Math.round((correct / examQuestions.length) * 100));
     setPhase('results');
   };
 
   useEffect(() => {
     if (phase !== 'running') return;
-    const timer = setInterval(() => {
-      setSecondsLeft((s) => {
-        if (s <= 1) {
-          clearInterval(timer);
-          finalizeWithAnswers(answersRef.current);
-          return 0;
-        }
-        return s - 1;
-      });
-    }, 1000);
+    const timer = setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(timer);
   }, [phase]);
+
+  // Guarda a prova a cada resposta e a cada segundo. Com o tempo esgotado, corrige.
+  useEffect(() => {
+    if (phase !== 'running') return;
+    if (secondsLeft <= 0) {
+      finalizeExam();
+      return;
+    }
+    saveRunningExam({ answers, optionOrders, currentIdx, secondsLeft }, examQuestions);
+  }, [phase, answers, optionOrders, currentIdx, secondsLeft]);
 
   const startExam = () => {
     const freshOrders: Record<string, number[]> = {};
@@ -62,14 +57,19 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
     }
     setOptionOrders(freshOrders);
     setAnswers({});
-    answersRef.current = {};
     setCurrentIdx(0);
     setSecondsLeft(EXAM_MINUTES * 60);
     setPhase('running');
   };
 
-  const finalizeExam = () => {
-    finalizeWithAnswers(answers);
+  const resumeExam = () => {
+    const saved = loadRunningExam(examQuestions, EXAM_MINUTES * 60);
+    if (!saved) return startExam();
+    setOptionOrders(saved.optionOrders);
+    setAnswers(saved.answers);
+    setCurrentIdx(saved.currentIdx);
+    setSecondsLeft(saved.secondsLeft);
+    setPhase('running');
   };
 
   const formatClock = (sec: number) => {
@@ -159,6 +159,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
   }
 
   if (phase === 'intro') {
+    const saved = loadRunningExam(examQuestions, EXAM_MINUTES * 60);
     return (
       <div className="max-w-3xl mx-auto">
         <div className="bg-white border border-[#E2DFD7] p-8 sm:p-10 space-y-6">
@@ -192,13 +193,33 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
             </div>
           </div>
 
+          {saved ? (
+            <div className="p-4 bg-[#FAF9F6] border-l-2 border-[#C83E2B] text-sm text-[#2C2F36] leading-relaxed">
+              <strong className="block text-[#141517]">Você tem uma prova em andamento</strong>
+              {Object.keys(saved.answers).length} de {examQuestions.length} respondidas, com {formatClock(saved.secondsLeft)} no
+              relógio. O tempo está parado até você continuar.
+            </div>
+          ) : (
+            <p className="text-xs text-[#52565E] leading-relaxed">
+              A prova fica salva neste navegador. Se você sair ou recarregar a página, o relógio para e você continua depois.
+            </p>
+          )}
+
           <div className="flex flex-wrap gap-3 pt-2">
             <button
-              onClick={startExam}
+              onClick={saved ? resumeExam : startExam}
               className="px-6 py-2.5 bg-[#141517] hover:bg-[#2A2C30] text-[#F7F6F2] text-xs font-mono-tech uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
             >
-              <Play className="w-3.5 h-3.5" /> Iniciar Exame
+              <Play className="w-3.5 h-3.5" /> {saved ? 'Continuar Prova' : 'Iniciar Exame'}
             </button>
+            {saved && (
+              <button
+                onClick={startExam}
+                className="px-5 py-2.5 bg-white border border-[#D4D0C5] text-xs font-mono-tech uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> Descartar e Recomeçar
+              </button>
+            )}
             {bestScore !== null && bestScore >= 75 && (
               <button
                 onClick={() => setPhase('certificate')}
