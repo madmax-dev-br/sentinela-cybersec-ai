@@ -34,6 +34,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
 
   const domains = [
     { label: 'Zero Trust, Redes & PQC', pct: calcDomainPct(['mod-01', 'mod-02']) },
+    { label: 'Identidade & Active Directory', pct: Math.round((calcDomainPct(['mod-11']) / 75) * 100) },
     {
       label: 'AppSec, APIs & Cloud',
       pct: calcDomainPct(

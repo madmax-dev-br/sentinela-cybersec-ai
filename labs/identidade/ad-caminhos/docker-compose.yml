@@ -1,0 +1,12 @@
+services:
+  dc:
+    build: .
+    image: sentinela-lab-ad
+    container_name: sentinela-ad
+    hostname: dc1
+    # Sem rede: o domínio só existe dentro do container.
+    network_mode: none
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/pronto"]
+      interval: 2s
+      retries: 60

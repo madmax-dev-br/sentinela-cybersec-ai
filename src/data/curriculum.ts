@@ -1,10 +1,12 @@
 import { CourseModule, Lesson } from '../types/course';
 import { curriculumPart1 } from './curriculumPart1';
 import { curriculumPart2 } from './curriculumPart2';
+import { identityModule } from './curriculumIdentity';
 
 export const courseModules: CourseModule[] = [
   ...curriculumPart1,
   ...curriculumPart2,
+  identityModule,
 ];
 
 export const allLessons: (Lesson & { moduleId: string; moduleNumber: string; moduleTitle: string })[] =

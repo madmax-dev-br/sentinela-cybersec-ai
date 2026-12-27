@@ -17,6 +17,7 @@ export type TrackCategory =
   | 'agents-mcp'
   | 'ml-supply-chain'
   | 'soc-defesa'
+  | 'identidade'
   | 'governanca';
 
 export interface CodeComparison {
@@ -60,6 +61,35 @@ export interface LessonSection {
     headers: string[];
     rows: string[][];
   };
+  diagram?: SequenceDiagram;
+}
+
+/** Diagrama de sequência: quem fala com quem, em ordem. `from`/`to` são índices de `actors`. */
+export interface SequenceDiagram {
+  title: string;
+  actors: string[];
+  steps: { from: number; to: number; label: string; tone?: 'attack' | 'defense' }[];
+  caption: string;
+}
+
+export interface WorkedExample {
+  title: string;
+  intro: string;
+  steps: { text: string; code?: string }[];
+  conclusion: string;
+}
+
+export interface LessonLab {
+  id: string;
+  title: string;
+  minutes: number;
+  requirement: string;
+  goal: string;
+  /** Pasta do laboratório no repositório. */
+  path: string;
+  steps: { text: string; code?: string }[];
+  deliverable: string;
+  safety: string;
 }
 
 export interface LessonSource {
@@ -78,6 +108,13 @@ export interface Lesson {
   codeComparison?: CodeComparison;
   realWorldCase: RealWorldCase;
   quickCheck: LessonCheck;
+  /** Questões além do quickCheck. Quando presentes, a aula usa o questionário completo. */
+  extraChecks?: LessonCheck[];
+  workedExample?: WorkedExample;
+  commonErrors?: { error: string; consequence: string; detection: string }[];
+  lab?: LessonLab;
+  /** Data da última revisão técnica (AAAA-MM-DD). */
+  reviewedAt?: string;
   sources: LessonSource[];
   relatedVmId?: string;
   relatedPlaygroundId?: string;

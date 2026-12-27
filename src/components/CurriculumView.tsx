@@ -18,6 +18,7 @@ import {
 } from '../data/curriculum';
 import { NavSection, UserProgress } from '../types/course';
 import { FormattedText } from './FormattedText';
+import { CommonErrors, LabGuide, LessonQuiz, SequenceDiagramView, WorkedExampleView } from './LessonBlocks';
 import { shuffleIndices } from '../utils/quiz';
 
 interface CurriculumViewProps {
@@ -199,6 +200,8 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                 </p>
               ))}
 
+              {sec.diagram && <SequenceDiagramView diagram={sec.diagram} />}
+
               {sec.bullets && (
                 <ul className="space-y-2.5 pl-0">
                   {sec.bullets.map((b, bIdx) => (
@@ -327,6 +330,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
           </section>
         )}
 
+        {lesson.workedExample && <WorkedExampleView example={lesson.workedExample} />}
+        {lesson.commonErrors && <CommonErrors items={lesson.commonErrors} />}
+
         {/* Real-World Incident Dossier */}
         <section className="bg-white border border-[#D4D0C5] p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] pb-3">
@@ -368,7 +374,17 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
           </div>
         </section>
 
+        {lesson.lab && <LabGuide lab={lesson.lab} />}
+
         {/* Inline Verification Exercise */}
+        {lesson.extraChecks ? (
+          <LessonQuiz
+            key={lesson.id}
+            questions={[lesson.quickCheck, ...lesson.extraChecks]}
+            solved={isCheckSolved}
+            onPass={() => onSolveLessonCheck(lesson.id)}
+          />
+        ) : (
         <section className="bg-white border border-[#E2DFD7] p-6 space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-mono-tech uppercase tracking-wider text-[#5C616B]">
@@ -440,12 +456,14 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
             </div>
           )}
         </section>
+        )}
 
         {/* Lesson Sources & References */}
         {lesson.sources.length > 0 && (
           <section className="bg-white border border-[#E2DFD7] p-6 space-y-3">
             <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#5C616B]">
               Fontes e Referências
+              {lesson.reviewedAt && ` • Revisado em ${lesson.reviewedAt.split('-').reverse().join('/')}`}
             </div>
             <ul className="divide-y divide-[#EFECE6]">
               {lesson.sources.map((src) => (
@@ -563,7 +581,11 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                   : 'bg-white border-[#D4D0C5] text-[#52565E] hover:text-[#141517]'
               }`}
             >
-              {f === 'all' ? 'TODOS (10)' : f === 'ai' ? 'SEGURANÇA IA (6)' : 'BASE & CLOUD (4)'}
+              {f === 'all'
+                ? `TODOS (${courseModules.length})`
+                : f === 'ai'
+                ? `SEGURANÇA IA (${courseModules.filter((m) => m.aiFocus).length})`
+                : `BASE, CLOUD & IDENTIDADE (${courseModules.filter((m) => !m.aiFocus).length})`}
             </button>
           ))}
         </div>

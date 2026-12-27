@@ -1,0 +1,17 @@
+services:
+  oidc:
+    build: .
+    image: sentinela-lab-oidc
+    container_name: sentinela-oidc
+    ports:
+      # Só este computador acessa o laboratório.
+      - "127.0.0.1:8470:8470"
+      - "127.0.0.1:8471:8471"
+    volumes:
+      - ./app:/lab/app:ro
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8470/jwks'); u.urlopen('http://127.0.0.1:8471/')"]
+      interval: 2s
+      retries: 15
