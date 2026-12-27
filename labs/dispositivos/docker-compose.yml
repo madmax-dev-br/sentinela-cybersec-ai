@@ -1,0 +1,15 @@
+name: sentinela-dispositivos
+services:
+  bancada:
+    build: .
+    container_name: sentinela-dispositivos
+    init: true
+    # Sem rede: as duas unidades e a nuvem existem só dentro do container.
+    network_mode: none
+    mem_limit: 256m
+    volumes:
+      - ./firmware:/firmware:ro
+    healthcheck:
+      test: ["CMD", "test", "-f", "/analise/fc200-1.4.0.img"]
+      interval: 1s
+      retries: 30

@@ -1,0 +1,7 @@
+; cópia de antes da troca de servidor
+[painel]
+usuario = admin
+senha = frio1234
+
+[nuvem]
+chave = nuvem-FC200-7d1f0c52-ficticia

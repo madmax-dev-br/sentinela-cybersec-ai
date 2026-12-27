@@ -12,6 +12,7 @@ import { pentestModule } from './curriculumPentest';
 import { webAppModule } from './curriculumWebApp';
 import { infraModule } from './curriculumInfra';
 import { cloudModule } from './curriculumCloud';
+import { devicesModule } from './curriculumDevices';
 import { ethicsModule } from './curriculumEthics';
 import { systemsModule } from './curriculumSystems';
 import { networkModule } from './curriculumNetworks';
@@ -41,6 +42,7 @@ export const courseModules: CourseModule[] = [
   webAppModule,
   infraModule,
   cloudModule,
+  devicesModule,
 ];
 
 export const allLessons: (Lesson & { moduleId: string; moduleNumber: string; moduleTitle: string })[] =
