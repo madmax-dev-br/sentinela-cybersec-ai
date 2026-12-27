@@ -3,7 +3,15 @@ import { Clock, Play, RotateCcw, Printer, Check, X } from 'lucide-react';
 import { examQuestions } from '../data/examAndChecklistData';
 import { totalCourseDurationMin, formatDuration } from '../data/curriculum';
 import { shuffleIndices } from '../utils/quiz';
-import { clearRunningExam, loadRunningExam, saveRunningExam } from '../utils/examStorage';
+import {
+  ExamReview,
+  buildExamReview,
+  clearRunningExam,
+  loadExamReview,
+  loadRunningExam,
+  saveExamReview,
+  saveRunningExam,
+} from '../utils/examStorage';
 import { FormattedText } from './FormattedText';
 
 const EXAM_MINUTES = 80;
@@ -26,11 +34,14 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [optionOrders, setOptionOrders] = useState<Record<string, number[]>>({});
   const [secondsLeft, setSecondsLeft] = useState(EXAM_MINUTES * 60);
+  const [review, setReview] = useState<ExamReview | null>(() => loadExamReview());
 
   const finalizeExam = () => {
-    const correct = examQuestions.filter((q) => answers[q.id] === q.correctIndex).length;
+    const finished = buildExamReview(answers, examQuestions);
+    saveExamReview(finished);
     clearRunningExam();
-    onFinishExam(Math.round((correct / examQuestions.length) * 100));
+    setReview(finished);
+    onFinishExam(Math.round((finished.correctIds.length / examQuestions.length) * 100));
     setPhase('results');
   };
 
@@ -78,9 +89,9 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
-  const correctCount = examQuestions.filter((q) => answers[q.id] === q.correctIndex).length;
-  const scorePct = Math.round((correctCount / examQuestions.length) * 100);
-  const effectiveBest = Math.max(bestScore ?? 0, phase === 'results' ? scorePct : 0);
+  const correctCount = review?.correctIds.length ?? 0;
+  const reviewTotal = review ? Object.keys(review.answers).length : examQuestions.length;
+  const scorePct = Math.round((correctCount / reviewTotal) * 100);
 
   if (phase === 'certificate') {
     const todayStr = new Date().toLocaleDateString('pt-BR', {
@@ -135,7 +146,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto pt-4 border-t border-[#E2DFD7] text-xs font-mono-tech">
               <div>
                 <div className="text-[#5C616B] text-[10px]">APROVEITAMENTO</div>
-                <div className="text-base font-semibold text-[#1D6F42] mt-1">{effectiveBest}%</div>
+                <div className="text-base font-semibold text-[#1D6F42] mt-1">{bestScore ?? 0}%</div>
               </div>
               <div>
                 <div className="text-[#5C616B] text-[10px]">CARGA HORÁRIA</div>
@@ -218,6 +229,14 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
                 className="px-5 py-2.5 bg-white border border-[#D4D0C5] text-xs font-mono-tech uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Descartar e Recomeçar
+              </button>
+            )}
+            {review && !saved && (
+              <button
+                onClick={() => setPhase('results')}
+                className="px-5 py-2.5 bg-white border border-[#D4D0C5] text-xs font-mono-tech uppercase tracking-wider cursor-pointer"
+              >
+                Ver Último Gabarito ({scorePct}%)
               </button>
             )}
             {bestScore !== null && bestScore >= 75 && (
@@ -346,15 +365,22 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
   const passed = scorePct >= 75;
   return (
     <div className="max-w-3xl mx-auto space-y-6">
+      <button
+        onClick={() => setPhase('intro')}
+        className="px-4 py-2 bg-white border border-[#D4D0C5] text-xs font-mono-tech text-[#141517] cursor-pointer"
+      >
+        ← VOLTAR AO EXAME
+      </button>
       <div
         className={`p-7 border border-l-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white ${
           passed ? 'border-[#E2DFD7] border-l-[#1D6F42]' : 'border-[#E2DFD7] border-l-[#C83E2B]'
         }`}
       >
         <div>
-          <div className="text-[11px] font-mono-tech uppercase text-[#5C616B]">Resultado Final</div>
+          <div className="text-[11px] font-mono-tech uppercase text-[#5C616B]">Resultado Final{review && ` • ${new Date(review.finishedAt).toLocaleDateString('pt-BR')}`}
+          </div>
           <h2 className="font-editorial text-3xl font-medium text-[#141517] mt-1">
-            {scorePct}% ({correctCount} de {examQuestions.length} acertos)
+            {scorePct}% ({correctCount} de {reviewTotal} acertos)
           </h2>
           <p className="text-sm text-[#52565E] mt-1">
             {passed
@@ -382,9 +408,9 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
 
       <div className="space-y-3">
         <h3 className="font-editorial text-2xl font-medium text-[#141517]">Gabarito Comentado</h3>
-        {examQuestions.map((q, idx) => {
-          const userAns = answers[q.id];
-          const ok = userAns === q.correctIndex;
+        {examQuestions.filter((q) => review?.answers[q.id] !== undefined).map((q, idx) => {
+          const userAns = review?.answers[q.id];
+          const ok = review?.correctIds.includes(q.id);
           return (
             <div key={q.id} className="p-5 bg-white border border-[#E2DFD7] space-y-2">
               <div className="flex items-start justify-between gap-3">
@@ -400,7 +426,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
               <div className="text-xs text-[#52565E]">
                 Sua resposta:{' '}
                 <strong className={ok ? 'text-[#1D6F42]' : 'text-[#C83E2B]'}>
-                  <FormattedText text={userAns !== undefined ? q.options[userAns] : '(em branco)'} />
+                  <FormattedText text={userAns ?? '(em branco)'} />
                 </strong>
               </div>
               {!ok && (

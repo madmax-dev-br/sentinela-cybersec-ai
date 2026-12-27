@@ -78,3 +78,51 @@ export function clearRunningExam(): void {
     // nada a limpar
   }
 }
+
+const REVIEW_KEY = 'sentinela_exame_gabarito_v1';
+
+/** Resultado da última prova entregue. A nota fica gravada e não muda se uma questão for editada depois. */
+export interface ExamReview {
+  /** Texto marcado em cada questão da prova; null quando ficou em branco. */
+  answers: Record<string, string | null>;
+  correctIds: string[];
+  finishedAt: string;
+}
+
+export function buildExamReview(answers: Record<string, number>, questions: ExamQuestion[]): ExamReview {
+  return {
+    answers: Object.fromEntries(
+      questions.map((q) => [q.id, answers[q.id] === undefined ? null : q.options[answers[q.id]]])
+    ),
+    correctIds: questions.filter((q) => answers[q.id] === q.correctIndex).map((q) => q.id),
+    finishedAt: new Date().toISOString(),
+  };
+}
+
+export function saveExamReview(review: ExamReview): void {
+  try {
+    localStorage.setItem(REVIEW_KEY, JSON.stringify(review));
+  } catch {
+    // sem espaço ou sem permissão: o gabarito continua só na memória
+  }
+}
+
+export function loadExamReview(): ExamReview | null {
+  try {
+    const raw = localStorage.getItem(REVIEW_KEY);
+    const review = raw ? (JSON.parse(raw) as Partial<ExamReview> | null) : null;
+    if (
+      !review?.answers ||
+      typeof review.answers !== 'object' ||
+      Object.keys(review.answers).length === 0 ||
+      !Object.values(review.answers).every((a) => a === null || typeof a === 'string') ||
+      !Array.isArray(review.correctIds) ||
+      Number.isNaN(Date.parse(review.finishedAt ?? ''))
+    ) {
+      return null;
+    }
+    return review as ExamReview;
+  } catch {
+    return null;
+  }
+}
