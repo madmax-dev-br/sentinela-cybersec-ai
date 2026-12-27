@@ -1,0 +1,35 @@
+RELATÓRIO DE VARREDURA - Rede Ipê (empresa fictícia)
+Ferramenta: Vigia 9 (fictícia)     Data: 14/12/2026
+Tipo: não autenticada, pela rede   Portas testadas: 1 a 10000
+Alvos: portal, arquivos, chaves, relogio
+Os identificadores FIC são inventados e não existem em bases públicas.
+
+A1  ALTA     CVSS-B 8.7   portal:8080     FIC-2026-0101
+    Leitura de arquivos fora da pasta do site (caminhos com "..").
+    Afeta MiniPortal anterior a 2.4.9.
+    Como foi detectado: cabeçalho "Server: MiniPortal/2.4.1".
+
+A2  ALTA     CVSS-B 8.7   arquivos:8081   FIC-2026-0118
+    Leitura de arquivos fora da pasta pública (caminhos com "..").
+    Afeta DocShare anterior a 5.2.4.
+    Como foi detectado: cabeçalho "Server: DocShare/5.2.0".
+    Teste sugerido pelo fabricante: ler o arquivo prova.txt, que fica
+    um nível acima da pasta pública.
+
+A3  CRÍTICA  CVSS-B 9.3   chaves:6390     sem identificador
+    O serviço aceita comandos sem pedir senha.
+    Como foi detectado: a porta aceitou a conexão. Nenhum comando foi enviado.
+
+A4  MÉDIA    CVSS-B 6.9   portal:8080     sem identificador
+    Painel de administração acessível em /admin.
+    Como foi detectado: o endereço respondeu com o código 200.
+
+A5  CRÍTICA  CVSS-B 9.3   arquivos:8081   FIC-2026-0125
+    Execução de comandos pelo módulo "conversor".
+    Afeta DocShare de 5.1.0 a 5.2.5 com o módulo ligado.
+    Como foi detectado: cabeçalho "Server: DocShare/5.2.0".
+
+A6  MÉDIA    CVSS-B 6.9   relogio:8123    FIC-2026-0140
+    A página /depurar mostra dados internos sem pedir senha.
+    Afeta Relogio anterior a 3.1.4.
+    Como foi detectado: suspeita. O serviço não informa a versão.

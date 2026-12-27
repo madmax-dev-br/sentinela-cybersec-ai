@@ -1,0 +1,11 @@
+# Uma linha por achado: item, classe e evidência, separados por espaço.
+# Classes: verdadeiro, falso, mitigado
+# O README explica que evidência vale para cada classe.
+A1
+A2
+A3
+A4
+A5
+A6
+# A porta de um serviço que a varredura não viu.
+EXTRA

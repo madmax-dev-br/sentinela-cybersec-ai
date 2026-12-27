@@ -1,0 +1,17 @@
+name: sentinela-vulnerabilidades
+services:
+  achados:
+    build: .
+    container_name: sentinela-achados
+    init: true
+    # Sem rede: os quatro servidores existem só dentro do container.
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [KILL, CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./respostas:/respostas:ro
+    healthcheck:
+      test: ["CMD", "test", "-f", "/run/lab/pronto"]
+      interval: 1s
+      retries: 30
