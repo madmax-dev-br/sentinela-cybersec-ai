@@ -1,0 +1,14 @@
+services:
+  servidor:
+    build: .
+    container_name: sentinela-continuidade
+    hostname: servidor
+    init: true
+    # Sem rede externa: o serviço, as cópias e o verificador ficam no mesmo container.
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, KILL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      # Um disco minúsculo, para testar o que a rotina faz quando falta espaço.
+      - /mnt/disco-cheio:size=16k,mode=1777
