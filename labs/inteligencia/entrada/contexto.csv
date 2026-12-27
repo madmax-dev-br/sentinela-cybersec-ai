@@ -1,0 +1,15 @@
+indicador;contexto
+IND-01;Domínio registrado em 27/11/2026. Só publicou a página falsa.
+IND-02;Hospedagem compartilhada: 412 domínios no mesmo endereço, entre eles o de um fornecedor de sementes da Ipê.
+IND-03;Serviço público de troca de arquivos. A Ipê tem contrato com ele desde 2023.
+IND-04;Caminho criado em 02/12/2026. A conta que o publicou não tem outros arquivos.
+IND-05;Desde 01/08/2026, o endereço pertence a uma transportadora que atende a Ipê.
+IND-06;Nenhuma ocorrência conhecida fora da campanha.
+IND-07;Servidor alugado em 04/12/2026. Responde por um único domínio: painel-remessa.example.
+IND-08;wscript.exe, componente do Windows. O mesmo hash existe em todas as estações.
+IND-09;Domínio registrado em 03/12/2026. Só responde ao script.
+IND-10;Loja virtual de uma cooperativa vizinha, registrada em 2019.
+IND-11;Serviço de hora do sistema operacional, consultado por todas as estações.
+IND-12;Endereço de rede privada. Na rede da Ipê, é o servidor de impressão.
+IND-13;Abandonado em 2025. Comprado em 03/2026 por uma floricultura, que o usa até hoje.
+IND-14;Faixa de um provedor de nuvem: 256 endereços, alugados por clientes sem relação entre si.

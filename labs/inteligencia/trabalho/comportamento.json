@@ -1,0 +1,6 @@
+{
+  "nome": "Tarefa agendada suspeita",
+  "condicoes": [
+    { "campo": "processo", "op": "igual", "valor": "schtasks.exe" }
+  ]
+}

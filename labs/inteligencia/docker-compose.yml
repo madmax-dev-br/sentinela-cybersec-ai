@@ -1,0 +1,11 @@
+services:
+  inteligencia:
+    build: .
+    container_name: sentinela-inteligencia
+    init: true
+    # Sem rede: os indicadores são testados contra eventos gravados.
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./trabalho:/trabalho:ro

@@ -1,0 +1,8 @@
+{
+  "nome": "Script cria tarefa que aponta para o perfil do usuário",
+  "condicoes": [
+    { "campo": "processo", "op": "igual", "valor": "schtasks.exe" },
+    { "campo": "pai", "op": "igual", "valor": ["wscript.exe", "cscript.exe"] },
+    { "campo": "linha", "op": "contem", "valor": "\\AppData\\Roaming\\" }
+  ]
+}

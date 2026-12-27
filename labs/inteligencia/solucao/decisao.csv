@@ -1,0 +1,15 @@
+indicador;decisao;valido_ate;motivo
+IND-01;detectar;2027-03-13;
+IND-02;descartar;;compartilhado
+IND-03;descartar;;legitimo
+IND-04;detectar;2026-12-31;
+IND-05;descartar;;vencido
+IND-06;detectar;2027-12-14;
+IND-07;detectar;2027-01-13;
+IND-08;descartar;;legitimo
+IND-09;detectar;2027-03-14;
+IND-10;descartar;;revogado
+IND-11;descartar;;legitimo
+IND-12;descartar;;interno
+IND-13;descartar;;vencido
+IND-14;descartar;;compartilhado
