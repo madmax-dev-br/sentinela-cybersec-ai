@@ -1,0 +1,14 @@
+services:
+  segredo:
+    build: .
+    image: sentinela-lab-segredo
+    container_name: sentinela-segredo
+    init: true
+    # Sem rede externa: o serviço e o servidor Git existem só dentro do container.
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "chaves", "listar"]
+      interval: 1s
+      retries: 30
