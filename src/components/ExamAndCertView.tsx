@@ -5,7 +5,7 @@ import { totalCourseDurationMin, formatDuration } from '../data/curriculum';
 import { shuffleIndices } from '../utils/quiz';
 import { FormattedText } from './FormattedText';
 
-const EXAM_MINUTES = 40;
+const EXAM_MINUTES = 45;
 
 interface ExamAndCertViewProps {
   bestScore: number | null;
@@ -130,7 +130,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
               completou com aprovação o programa integral de <strong>Cibersegurança Moderna & Segurança de IA</strong>{' '}
               (carga horária de <strong>{formatDuration(totalCourseDurationMin)}</strong> / {totalCourseDurationMin} minutos),
               abrangendo Zero Trust, Criptografia Pós-Quântica (NIST PQC), AppSec/APIs, Cloud/Kubernetes, OWASP LLM Top 10 (2026),
-              Prompt Injection, Segurança de RAG, Agentes Autônomos & Protocolo MCP, MLOps Supply Chain, Resposta a Incidentes SOC, Identidade e Active Directory, Ética, Autorização e Lei.
+              Prompt Injection, Segurança de RAG, Agentes Autônomos & Protocolo MCP, MLOps Supply Chain, Resposta a Incidentes SOC, Identidade e Active Directory, Linux e Windows, Ética, Autorização e Lei.
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto pt-4 border-t border-[#E2DFD7] text-xs font-mono-tech">
               <div>
@@ -171,7 +171,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
             </h1>
             <p className="text-sm text-[#52565E] mt-2 leading-relaxed">
               {examQuestions.length} questões baseadas em incidentes e decisões reais de engenharia (AppSec, PQC, Cloud, OWASP LLM 2026,
-              EchoLeak, MCP, Pickle/Safetensors, SOC, identidade e Active Directory, ética e lei). Nota mínima de aprovação: <strong className="text-[#141517]">75%</strong>.
+              EchoLeak, MCP, Pickle/Safetensors, SOC, identidade e Active Directory, Linux e Windows, ética e lei). Nota mínima de aprovação: <strong className="text-[#141517]">75%</strong>.
             </p>
           </div>
 

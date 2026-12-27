@@ -9,7 +9,7 @@ Plataforma interativa completa de **Cibersegurança Moderna com foco em Seguran�
 - **Laboratórios de identidade em Docker** ([`labs/identidade/`](labs/identidade/)): validação de tokens OpenID Connect e caminhos de ataque em Active Directory, com verificação automática e solução.
 - **Laboratório de Segurança em IA**: Prompt Injection, Trace visual de Indirect IPI (EchoLeak), Inspetor MCP Tool Poisoning / Rug Pull, Calibrador de Guardrails (ASR vs FPR) e Auditoria Interativa de Código.
 - **78 Flashcards com Repetição Espaçada (SM-2)**: Fichas 3D com atalhos de teclado e criação de cartões próprios.
-- **Exame de Certificação (30 cenários) + Certificado imprimível**.
+- **Exame de Certificação (34 cenários) + Certificado imprimível**.
 - **Checklist de Segurança de IA em Produção** (exportável em `.md`) + Manual de Comandos CLI.
 
 ## Executar localmente
