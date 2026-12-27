@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Uso: pedir <ana|bruno|carla|vitor|ninguem> <GET|POST> <caminho> [json]"""
+import sys
+import urllib.error
+import urllib.request
+from urllib.parse import quote
+
+if sys.argv[1:] == ["--pronto"]:
+    urllib.request.urlopen("http://127.0.0.1:8080/api/produtos", timeout=3)
+    sys.exit()
+if len(sys.argv) not in (4, 5):
+    sys.exit(__doc__)
+quem, metodo, caminho = sys.argv[1:4]
+corpo = sys.argv[4].encode() if len(sys.argv) == 5 else None
+pedido = urllib.request.Request("http://127.0.0.1:8080" + quote(caminho, safe="/?&=%-"), corpo, method=metodo)
+if quem != "ninguem":
+    pedido.add_header("Authorization", f"Bearer {quem}-demo")
+try:
+    with urllib.request.urlopen(pedido, timeout=10) as r:
+        print(r.status, r.read().decode())
+except urllib.error.HTTPError as r:
+    print(r.code, r.read().decode())
+except OSError as erro:
+    sys.exit(f"A loja não respondeu ({erro}). Veja o erro com: docker logs sentinela-loja")

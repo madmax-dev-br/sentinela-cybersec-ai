@@ -1,0 +1,152 @@
+import { BrowserLab } from '../types/course';
+
+export const apiReviewLab: BrowserLab = {
+  id: 'lab-19b',
+  label: '19B',
+  title: 'Revisão da API da Clínica Ipê',
+  minutes: 60,
+  goal: 'A Clínica Ipê, uma empresa fictícia, pediu uma revisão da API antes de publicá-la. Você recebe trechos de código e pedidos capturados com contas de teste. Ana (id 1) e Bruno (id 2) são pacientes, e Dora é recepcionista. Pacientes só veem os próprios dados; a recepção vê a agenda, mas não os laudos. Em cada item, decida se há falha, a gravidade e a correção. Nem tudo é falha: apontar um problema que não existe também custa tempo. No final, você recebe o relatório montado.',
+  passCount: 10,
+  document: 'Relatório de revisão — API da Clínica Ipê (exemplo fictício)',
+  items: [
+    {
+      title: '1. Laudo por número',
+      prompt: '**Pedido:** `GET /laudos/5512`, com a sessão de Ana. **Resposta:** 200, `{"paciente": 2, "resultado": "..."}`. **Código:** `exigir_login()` e depois `SELECT * FROM laudos WHERE id = ?`.',
+      options: [
+        'Injeção de SQL, gravidade alta. Escapar o número do laudo antes de montar a consulta.',
+        'Falha de acesso ao objeto, gravidade alta. Conferir se o laudo é da pessoa da sessão.',
+        'Sem falha. A rota exige login, e a consulta usa parâmetro para o número recebido no pedido.',
+        'Falha de acesso ao objeto, gravidade baixa. Trocar os números por códigos aleatórios e longos.',
+      ],
+      correctIndex: 1,
+      explanation: 'Ana leu o laudo de Bruno. O parâmetro evita injeção, e o login não prova posse. São dados de saúde de qualquer paciente, com um pedido simples: gravidade alta. O código aleatório só dificulta achar os números.',
+    },
+    {
+      title: '2. Busca de médicos',
+      prompt: '**Rota pública:** `GET /medicos?nome=D\'Ávila`. **Código:** `banco.execute("SELECT id, nome, especialidade FROM medicos WHERE nome LIKE ?", ("%" + nome + "%",))`. **Resposta:** 200, com a médica Lúcia D\'Ávila.',
+      options: [
+        'Injeção de SQL, gravidade alta. O texto recebido é concatenado com o sinal de porcentagem.',
+        'Injeção de SQL, gravidade média. Bloquear o apóstrofo, que chegou até o banco de dados.',
+        'Sem falha. O valor vai como parâmetro, e a rota só devolve dados que já são públicos.',
+      ],
+      correctIndex: 2,
+      explanation: 'A concatenação monta o **valor**, que viaja separado da consulta. O apóstrofo funcionou como texto. A busca aceita curingas de quem digita, o que aqui não expõe nada além da lista pública.',
+    },
+    {
+      title: '3. Ordenação da agenda',
+      prompt: '**Código:** `f"SELECT hora, sala FROM agenda WHERE medico = ? ORDER BY {ordem}"`, com `ordem` vindo da URL. **Teste seu:** duas expressões no lugar da coluna, uma verdadeira e outra falsa, devolveram as linhas em ordens diferentes.',
+      options: [
+        'Injeção de SQL, gravidade alta. Escolher entre ordenações já escritas no código.',
+        'Injeção de SQL, gravidade alta. Passar `ordem` como segundo parâmetro, igual ao campo `medico`.',
+        'Sem falha. O campo `medico` usa parâmetro, e a ordenação não mostra nenhum dado novo na tela.',
+      ],
+      correctIndex: 0,
+      explanation: 'O banco avaliou a sua expressão, e isso permite perguntar sobre qualquer tabela pela ordem das linhas. Como parâmetro, o nome da coluna viraria um texto fixo, e a ordenação deixaria de funcionar.',
+    },
+    {
+      title: '4. Perfil com um campo a mais',
+      prompt: '**Pedido de Ana:** `PATCH /perfil` com `{"telefone": "0000-0000", "papel": "recepcao"}`. **Resposta:** 200. **Depois:** `GET /agenda/hoje`, com a mesma sessão, devolve a agenda de todos os pacientes.',
+      options: [
+        'Sem falha na rota do perfil. O problema é a agenda, que deveria pedir a senha outra vez.',
+        'Atribuição em massa, gravidade baixa. Ana só consegue alterar dados do próprio cadastro.',
+        'Falha de sessão, gravidade média. Encerrar as sessões sempre que alguém editar o perfil.',
+        'Atribuição em massa, gravidade alta. Aceitar só os campos que Ana pode mudar.',
+      ],
+      correctIndex: 3,
+      explanation: 'A paciente virou recepcionista ao enviar um campo que a tela não mostra. O cadastro é dela, mas o papel não é decisão dela. A agenda fez o certo com o papel que encontrou.',
+    },
+    {
+      title: '5. CORS da API de horários',
+      prompt: '**Rota:** `GET /horarios-livres`, pública, sem login e sem cookies. **Cabeçalho da resposta:** `Access-Control-Allow-Origin: *`. **Corpo:** dias e horas livres, sem nomes.',
+      options: [
+        'CORS aberto, gravidade alta. Trocar o asterisco pela origem que vier em cada pedido.',
+        'Sem falha. O dado é público, e a resposta não depende de quem está fazendo o pedido.',
+        'CORS aberto, gravidade média. Exigir login na rota antes de mostrar os horários livres.',
+      ],
+      correctIndex: 1,
+      explanation: 'O asterisco é adequado para dado público sem credenciais. Refletir a origem recebida seria pior. O ASVS pede só que respostas assim não tragam informação sensível, e esta não traz.',
+    },
+    {
+      title: '6. CORS da API de pacientes',
+      prompt: '**Pedido:** `GET /perfil`, com o cookie de Ana e `Origin: https://ipe.example.golpe.example`. **Cabeçalhos da resposta:** `Access-Control-Allow-Origin: https://ipe.example.golpe.example` e `Access-Control-Allow-Credentials: true`. O cookie usa `SameSite=None`.',
+      options: [
+        'CORS aberto, gravidade alta. Comparar a origem inteira com uma lista das páginas conhecidas.',
+        'CORS aberto, gravidade baixa. O navegador já impede que outra origem leia respostas com cookie.',
+        'CSRF, gravidade alta. Exigir um token no formulário e manter os cabeçalhos como eles estão.',
+        'Sem falha. O endereço contém `ipe.example` e, por isso, pertence à própria clínica fictícia.',
+      ],
+      correctIndex: 0,
+      explanation: 'O domínio é de `golpe.example`, e a API o autorizou a ler o perfil com a sessão de Ana. O navegador só bloqueia quando a API não libera. O token de formulário não impede a leitura.',
+    },
+    {
+      title: '7. Logo do convênio',
+      prompt: '**Rota da recepção:** `POST /convenios/logo` com `{"url": "..."}`. **Código:** `if not url.startswith("https://img.convenio.example"): recusar()`; depois `baixar(url)`, que segue redirecionamentos. A resposta diz só "logo salvo".',
+      options: [
+        'Sem falha. Só a recepção usa a rota, e o conteúdo baixado nunca aparece na resposta.',
+        'SSRF, gravidade baixa. Trocar a mensagem por outra que não confirme se o logo foi salvo.',
+        'SSRF, gravidade alta. Comparar esquema, nome e porta e recusar qualquer redirecionamento.',
+      ],
+      correctIndex: 2,
+      explanation: 'O começo do texto aceita `https://img.convenio.example.golpe.example` e também `https://img.convenio.example@10.0.0.5`. O pedido interno acontece mesmo sem exibir a resposta, e uma conta da recepção pode ser roubada.',
+    },
+    {
+      title: '8. Redefinição de senha',
+      prompt: '**Pedido:** `POST /senha/esqueci` para um e-mail cadastrado: "Se a conta existir, enviaremos um e-mail", em 900 ms. **Para um e-mail inexistente:** a mesma mensagem, em 12 ms. O envio do e-mail é feito antes da resposta.',
+      options: [
+        'Sem falha. A mensagem é a mesma nos dois casos, e o código HTTP também não muda.',
+        'Revela quem é paciente, gravidade média. Pôr o envio em uma fila e igualar o tempo.',
+        'Revela quem é paciente, gravidade alta. Remover a função e atender só por telefone.',
+        'Lentidão, sem relação com segurança. Aumentar a capacidade do servidor de e-mail.',
+      ],
+      correctIndex: 1,
+      explanation: 'A diferença de tempo responde o que a mensagem escondeu, e ser paciente de uma clínica é dado sensível. Não dá acesso à conta, por isso média. Tirar a função levaria o problema para o telefone.',
+    },
+    {
+      title: '9. Sala de espera',
+      prompt: '**Código da página:** `painel.innerHTML = "Próximo: " + paciente.apelido`. O apelido é escolhido pelo paciente no aplicativo. O painel fica aberto com a sessão da recepção. Não há CSP.',
+      options: [
+        'XSS armazenado, gravidade baixa. O painel fica na parede, e ninguém digita nada nele.',
+        'XSS armazenado, gravidade média. Limitar o apelido a vinte letras no cadastro do aplicativo.',
+        'Sem falha. O apelido é definido pelo próprio paciente e não vem de um site desconhecido.',
+        'XSS armazenado, gravidade alta. Mostrar o apelido com `textContent` e adotar uma CSP.',
+      ],
+      correctIndex: 3,
+      explanation: 'O texto de qualquer paciente vira código dentro da sessão da recepção, sem clique nenhum. O `textContent` exibe o apelido como texto. Um limite de tamanho no aplicativo é pulado por quem chama a API.',
+    },
+    {
+      title: '10. Uma vaga, dois pacientes',
+      prompt: '**Código:** `vaga = ler(id)`; `if vaga.livre:`; `marcar(id, paciente)`. **Teste seu:** dois pedidos simultâneos, de Ana e de Bruno, receberam "consulta confirmada" para o mesmo horário.',
+      options: [
+        'Corrida, gravidade média. Marcar com um comando que exige a vaga ainda livre.',
+        'Corrida, gravidade média. Ler a vaga outra vez, no código, um instante antes de marcá-la.',
+        'Falha de acesso, gravidade alta. Bruno conseguiu alterar uma consulta que pertencia a Ana.',
+      ],
+      correctIndex: 0,
+      explanation: 'A decisão e a gravação precisam ser um passo só. Ler de novo diminui o intervalo e não o fecha. Ninguém mexeu em objeto alheio: os dois pediram a mesma vaga livre. O dano é operacional.',
+    },
+    {
+      title: '11. Checagem fora do ar',
+      prompt: '**Código da rota de laudos:** `try: ok = permissoes.pode(pessoa, laudo)`; `except Exception: ok = True  # não travar o atendimento`; `if not ok: negar()`.',
+      options: [
+        'Sem falha. O comentário mostra que a decisão foi consciente e protege o atendimento.',
+        'Falha aberta, gravidade baixa. Só acontece se o serviço de permissões estiver fora do ar.',
+        'Falha aberta, gravidade alta. Negar no erro, registrar e prever um modo de emergência.',
+        'Erro silencioso, gravidade média. Registrar a exceção e manter o acesso até ela acabar.',
+      ],
+      correctIndex: 2,
+      explanation: 'Se o serviço cair, ou for derrubado, todos leem todos os laudos. A urgência médica é real, e pede um acesso de emergência com motivo, prazo e registro, e não a liberação geral.',
+    },
+    {
+      title: '12. Cancelamento por link',
+      prompt: '**Rota:** `POST /consultas/{id}/cancelar`. **Código:** `if consulta.paciente != sessao.id: responder(404)`. Cookie com `SameSite=Lax`; o servidor recusa o pedido quando `Sec-Fetch-Site` é `cross-site`. **Teste:** Ana recebe 404 ao tentar cancelar a consulta de Bruno.',
+      options: [
+        'Mensagem errada, gravidade média. Responder 403, para o cliente saber que a consulta existe.',
+        'CSRF, gravidade alta. Usar GET no cancelamento, para que o cookie `Lax` seja sempre enviado.',
+        'Falha de acesso, gravidade alta. O número da consulta ainda aparece no endereço do pedido.',
+        'Sem falha. A posse é conferida no servidor, e há duas barreiras contra pedidos de outro site.',
+      ],
+      correctIndex: 3,
+      explanation: 'O objeto é ligado à sessão, e o 404 não confirma números alheios. O número no endereço é normal quando a posse é conferida. Trocar POST por GET abriria o CSRF que as duas barreiras fecham.',
+    },
+  ],
+};
