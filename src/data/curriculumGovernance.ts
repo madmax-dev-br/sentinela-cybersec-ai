@@ -485,7 +485,7 @@ print("fora do prazo:", [i + 1 for i, h in enumerate(horas) if h is None or h > 
         heading: 'Avaliar é pedir prova, e não promessa',
         body: [
           'Troque "vocês usam MFA?" por "mostre a configuração que obriga MFA nas contas que acessam nosso ambiente". A primeira pergunta aceita um sim. A segunda exige um registro.',
-          'Para o grupo crítico, peça cinco coisas: certificado **com escopo**, resumo do último teste de invasão, tempo de aviso em incidentes, lista de subcontratados e data do último teste de recuperação. A aula 27.2 mostrou como ler o escopo e a validade das provas.',
+          'Para o grupo crítico, peça cinco coisas: certificado **com escopo**, resumo do último teste de invasão, tempo de aviso em incidentes, lista de subcontratados e data do último teste de recuperação. A aula 26.2 mostrou como ler o escopo e a validade das provas.',
           'Resposta ruim não elimina o fornecedor sozinha. Ela vira uma condição: corrigir em 60 dias, reduzir os dados enviados ou aceitar o risco com assinatura da direção. O pior resultado é achar o problema, contratar mesmo assim e não registrar nada.',
         ],
       },
@@ -673,7 +673,7 @@ for quem, lista in base.items():
 
 export const governanceModule: CourseModule = {
   id: 'mod-34',
-  number: '27',
+  number: '26',
   title: 'Governança, Privacidade & Regulação',
   subtitle: 'Transforme risco em decisão, prova e responsabilidade: programa, auditoria, fornecedores, LGPD, setor financeiro e IA.',
   category: 'governanca',

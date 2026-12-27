@@ -308,7 +308,7 @@ for nome, (hipotese, sensivel, guarda, antigo) in registro.items():
         body: [
           'O provedor que liga instituições ao Banco Central tem nome próprio: **PSTI**. A Resolução BCB 498, de setembro de 2025, passou a exigir credenciamento com provas de governança, capacidade financeira, certificação de segurança e plano de saída ordenada.',
           'O Banco Central notou então um desequilíbrio: quem usava um PSTI tinha regras mais duras do que quem se conectava sozinho. A Resolução BCB 538 e a CMN 5.274, ambas de 18 de dezembro de 2025, aproximaram os dois lados.',
-          'E contratar não transfere a responsabilidade. A conexão com essa rede é tratada como **serviço relevante** (artigo 22-B), com todas as exigências de contratação da aula 27.3: avaliação prévia, contrato completo, aviso ao Banco Central em até dez dias e alternativa de continuidade.',
+          'E contratar não transfere a responsabilidade. A conexão com essa rede é tratada como **serviço relevante** (artigo 22-B), com todas as exigências de contratação da aula 26.3: avaliação prévia, contrato completo, aviso ao Banco Central em até dez dias e alternativa de continuidade.',
         ],
       },
       {
@@ -526,7 +526,7 @@ for h, total in por_hora.items():
       {
         heading: 'Um portão antes, um vigia depois',
         body: [
-          'O **portão** é a aprovação antes do uso real. Ele pede as seis respostas, os testes e, quando houver dados pessoais de alto risco, o RIPD da aula 27.4. O **vigia** é o acompanhamento depois: qualidade, reclamações, abuso e mudança de versão.',
+          'O **portão** é a aprovação antes do uso real. Ele pede as seis respostas, os testes e, quando houver dados pessoais de alto risco, o RIPD da aula 26.4. O **vigia** é o acompanhamento depois: qualidade, reclamações, abuso e mudança de versão.',
           'O segundo é o que mais falta. O fornecedor troca o modelo, o público muda, alguém liga o assistente a um novo banco de dados. Defina quais mudanças **reabrem** a avaliação: novo dado, novo público, nova ação permitida ou troca de modelo.',
           'Os testes de segurança estão nos módulos de prompt, agentes e fornecimento de IA. A governança não os repete. Ela pergunta se foram feitos, quando, por quem e o que mudou depois.',
         ],

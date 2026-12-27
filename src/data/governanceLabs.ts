@@ -2,7 +2,7 @@ import { BrowserLab } from '../types/course';
 
 export const csfProfileLab: BrowserLab = {
   id: 'lab-27a',
-  label: '27A',
+  label: '26A',
   title: 'Monte o plano de 12 meses da Transportadora Ipê',
   minutes: 60,
   goal: 'A Transportadora Ipê, uma empresa fictícia, tem 140 pessoas, um sistema de rotas na nuvem, um servidor antigo no galpão e R$ 200 mil para segurança neste ano. Você vai ler as provas, dar nota ao perfil atual pelo NIST CSF 2.0, escolher o alvo e montar o plano. Escala do curso: 0 não existe, 1 depende de alguém lembrar, 2 está escrito, 3 funciona e há registro recente, 4 é medido e corrigido. No final, você recebe o plano montado.',
@@ -146,7 +146,7 @@ export const csfProfileLab: BrowserLab = {
 
 export const impactReportLab: BrowserLab = {
   id: 'lab-27b',
-  label: '27B',
+  label: '26B',
   title: 'Escreva o RIPD do chatbot da Clínica Jatobá',
   minutes: 60,
   goal: 'A Clínica Jatobá, fictícia, quer lançar um chatbot com IA que conversa com 60 mil pacientes, pergunta sintomas e marca consultas. O fornecedor do modelo fica fora do Brasil. Em cada parte, leia o rascunho da equipe e escolha a versão que protege as pessoas e pode ser conferida. É um exercício, e não orientação jurídica. No final, você recebe o relatório montado.',
