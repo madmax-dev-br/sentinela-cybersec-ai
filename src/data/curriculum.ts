@@ -6,12 +6,14 @@ import { ethicsModule } from './curriculumEthics';
 import { systemsModule } from './curriculumSystems';
 import { networkModule } from './curriculumNetworks';
 import { riskModule } from './curriculumRisk';
+import { socialModule } from './curriculumSocial';
 
 export const courseModules: CourseModule[] = [
   ethicsModule,
   systemsModule,
   networkModule,
   riskModule,
+  socialModule,
   ...curriculumPart1,
   ...curriculumPart2,
   identityModule,
