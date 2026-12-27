@@ -57,6 +57,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
     { label: 'Mobile, IoT & OT (eletivo)', pct: calcDomainPct(['mod-30']) },
     { label: 'LLM & RAG Avançado', pct: calcDomainPct(['mod-31']) },
     { label: 'Agentes & MCP', pct: calcDomainPct(['mod-32']) },
+    { label: 'Governança & Regulação', pct: calcDomainPct(['mod-34']) },
     {
       label: 'AppSec, APIs & Cloud',
       pct: calcDomainPct(
