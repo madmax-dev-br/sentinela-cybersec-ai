@@ -1,0 +1,13 @@
+name: sentinela-llm-rag
+services:
+  assistente:
+    build: .
+    container_name: sentinela-assistente
+    init: true
+    # Sem rede: o "modelo", o índice e os documentos vivem dentro do container.
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./app:/app:ro

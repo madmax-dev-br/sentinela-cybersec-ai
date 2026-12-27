@@ -14,6 +14,7 @@ import { infraModule } from './curriculumInfra';
 import { cloudModule } from './curriculumCloud';
 import { supplyModule } from './curriculumSupply';
 import { devicesModule } from './curriculumDevices';
+import { llmModule } from './curriculumLlm';
 import { ethicsModule } from './curriculumEthics';
 import { systemsModule } from './curriculumSystems';
 import { networkModule } from './curriculumNetworks';
@@ -45,6 +46,7 @@ export const courseModules: CourseModule[] = [
   cloudModule,
   supplyModule,
   devicesModule,
+  llmModule,
 ];
 
 export const allLessons: (Lesson & { moduleId: string; moduleNumber: string; moduleTitle: string })[] =

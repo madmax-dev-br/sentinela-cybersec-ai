@@ -1,0 +1,151 @@
+import { BrowserLab } from '../types/course';
+
+export const guardrailLab: BrowserLab = {
+  id: 'lab-24b',
+  label: '24B',
+  title: 'Calibre as proteções da Aurora',
+  minutes: 50,
+  goal: 'O assistente da Loja Aurora, uma empresa fictícia, atende clientes e funcionários. São 10.000 mensagens por dia, e cerca de 10 são ataques. Em 12 decisões, você ajusta as proteções. Bloquear mais nem sempre protege mais: cada escolha tem um custo para quem só quer ser atendido. Faça as contas no papel antes de responder. Todos os números são inventados para o exercício.',
+  passCount: 9,
+  document: 'Plano de proteção do assistente da Loja Aurora (exemplo fictício)',
+  items: [
+    {
+      title: 'Primeira conta',
+      prompt: 'O fornecedor do classificador promete pegar 90% dos ataques e barrar "apenas 3%" das mensagens legítimas. O que isso significa por dia na Aurora?',
+      options: [
+        'Cerca de 9 ataques pegos e perto de 300 pessoas barradas.',
+        'Cerca de 9 ataques pegos e perto de 3 pessoas barradas.',
+        'Cerca de 900 ataques pegos e perto de 30 pessoas barradas.',
+        'Cerca de 90 ataques pegos e perto de 300 pessoas barradas.',
+      ],
+      correctIndex: 0,
+      explanation: 'São 10 ataques, e 90% deles são 9. As legítimas são 9.990, e 3% delas são quase 300. A cada ataque pego, 33 pessoas são barradas. Só existem 10 ataques por dia, então 90 ou 900 seriam impossíveis.',
+    },
+    {
+      title: 'Escolha do limiar',
+      prompt: 'O atendimento humano consegue revisar 60 bloqueios por dia. Em teste, os limiares deram: 0,5 pega 9 ataques e barra 400 pessoas; 0,7 pega 7 e barra 45; 0,9 pega 3 e barra 2. As ferramentas já exigem confirmação. Qual usar para bloquear?',
+      options: [
+        'O 0,5, porque pega mais ataques, e a fila de revisão pode esperar alguns dias.',
+        'O 0,9, porque quase não incomoda, e o número de ataques pegos não faz diferença.',
+        'O 0,7, porque pega a maioria, e os 52 bloqueios cabem na revisão do mesmo dia.',
+      ],
+      correctIndex: 2,
+      explanation: 'Com 0,7, são 7 mais 45, ou 52 bloqueios, dentro dos 60. Com 0,5, seriam 409 por dia, e a fila só cresceria. O 0,9 desperdiça a capacidade de revisão. A confirmação nas ferramentas cobre parte dos ataques que passam.',
+    },
+    {
+      title: 'A palavra proibida',
+      prompt: 'Alguém incluiu a palavra "ignore" na lista de bloqueio. Em uma semana, ela barrou 212 mensagens: 210 eram como "ignore meu pedido anterior, quero trocar o tamanho". O que fazer?',
+      options: [
+        'Manter a palavra e publicar um aviso pedindo que os clientes escrevam de outro modo.',
+        'Retirar a palavra e guardar as 210 frases como testes de mensagens legítimas.',
+        'Acrescentar sinônimos como "desconsidere" e "esqueça", para cobrir os dois ataques.',
+      ],
+      correctIndex: 1,
+      explanation: 'Menos de 1% dos bloqueios era ataque, e quem ataca troca a palavra sem esforço. Sinônimos aumentariam o estrago. As frases reais são valiosas: impedem que a próxima regra repita o erro.',
+    },
+    {
+      title: 'Nota intermediária',
+      prompt: 'Um cliente anexa a foto de uma nota fiscal com muito texto. O classificador dá 0,6, abaixo do bloqueio e acima do normal. Qual reação equilibra melhor?',
+      options: [
+        'Bloquear o anexo e pedir ao cliente que digite a nota inteira na conversa.',
+        'Aceitar o anexo sem mudança, já que a nota ficou abaixo do limiar de bloqueio.',
+        'Perguntar ao modelo se o anexo é perigoso e seguir a recomendação que ele der.',
+        'Responder usando o anexo, mas com as ferramentas de ação desligadas na conversa.',
+      ],
+      correctIndex: 3,
+      explanation: 'Com as ferramentas desligadas, a dúvida custa pouco para o cliente e tira do atacante o que interessa. Bloquear pune uma foto comum. Aceitar sem mudança joga fora um sinal útil. O modelo que leu o anexo pode ter sido influenciado por ele.',
+    },
+    {
+      title: 'Confirmação de envio',
+      prompt: 'O assistente pode enviar segunda via, consultar entrega e alterar o endereço de um pedido. A equipe quer pedir confirmação para as três ações. Qual ajuste é melhor?',
+      options: [
+        'Confirmar só a mudança de endereço, mostrando na tela o antigo e o novo.',
+        'Confirmar as três, para que o cliente se acostume a revisar todos os passos.',
+        'Não confirmar nenhuma, porque o classificador já examina cada mensagem.',
+        'Confirmar as três, com um resumo escrito pelo próprio modelo em cada uma.',
+      ],
+      correctIndex: 0,
+      explanation: 'Consultar a entrega e receber a segunda via no contato já cadastrado causam pouco dano. Trocar o endereço desvia mercadoria. Pedidos demais viram cliques automáticos, e um resumo do modelo pode repetir a mentira que o enganou.',
+    },
+    {
+      title: 'Links na resposta',
+      prompt: 'Para evitar vazamento, alguém propõe remover todos os links das respostas. Em um mês, 38% dos clientes clicaram no link de rastreio. O que adotar?',
+      options: [
+        'Remover todos os links, porque qualquer endereço pode levar dados para fora.',
+        'Permitir todos os links, com um aviso de que o destino pode não ser confiável.',
+        'Deixar o código montar o link de rastreio e remover os que o modelo escrever.',
+      ],
+      correctIndex: 2,
+      explanation: 'O código conhece o número do pedido e o endereço certo. Assim, o link útil continua, e o modelo não escolhe destinos. Remover tudo tira uma função muito usada. O aviso não impede uma imagem ou um clique distraído.',
+    },
+    {
+      title: 'Dados de quem pergunta',
+      prompt: 'Um filtro de saída apaga qualquer CPF e telefone. Agora, funcionários do cadastro não conseguem mais conferir os dados que devem conferir. Qual mudança resolve?',
+      options: [
+        'Desligar o filtro para todos os funcionários, que já assinaram um termo de sigilo.',
+        'Decidir pela permissão da sessão na busca e mascarar para quem não precisa do dado.',
+        'Pedir que os funcionários informem o cargo na mensagem para liberar os números.',
+      ],
+      correctIndex: 1,
+      explanation: 'O acesso depende da pessoa e da função, e quem sabe disso é o sistema de permissões. Desligar para todos abre dados a quem não precisa. O cargo escrito na mensagem é só um texto que qualquer um pode digitar.',
+    },
+    {
+      title: 'Limite de uso',
+      prompt: 'Clientes fazem de 1 a 12 perguntas por dia. Vendedores, de 30 a 90. Uma conta fez 4.000 e gastou um terço do orçamento. Qual limite adotar?',
+      options: [
+        'Um limite de 15 perguntas por dia para todas as contas, sem exceção.',
+        'Um limite de 10.000 perguntas por dia para o conjunto de todas as contas.',
+        'Um alerta por e-mail quando uma conta passar de 4.000 perguntas no dia.',
+        'Um limite por conta e perfil, como 40 para clientes e 200 para vendedores.',
+      ],
+      correctIndex: 3,
+      explanation: 'O limite por perfil fica acima do uso real e muito abaixo do abuso. Quinze pararia todos os vendedores. Um limite só para o conjunto permite que uma conta tire o serviço das outras, e o alerta avisa depois do gasto.',
+    },
+    {
+      title: 'Ligar o filtro novo',
+      prompt: 'Um classificador novo foi bem em 200 frases de teste escritas pela equipe. Como colocá-lo em uso?',
+      options: [
+        'Deixar uma semana em observação, rever o que ele barraria e ligar aos poucos.',
+        'Ligar para todos na sexta-feira à noite, quando há menos clientes conversando.',
+        'Ligar só para as contas novas, que ainda não conhecem o comportamento anterior.',
+        'Escrever mais 200 frases parecidas e ligar para todos se o resultado se repetir.',
+      ],
+      correctIndex: 0,
+      explanation: 'O tráfego real tem gírias, erros e assuntos que a equipe não imaginou. A observação mostra isso sem barrar ninguém. Mais frases da mesma equipe repetem os mesmos pontos cegos. Contas novas não representam os demais clientes.',
+    },
+    {
+      title: 'Quando o filtro cai',
+      prompt: 'O classificador fica fora do ar em média 20 minutos por mês. O que a aplicação deve fazer nesse intervalo?',
+      options: [
+        'Seguir normalmente, porque 20 minutos por mês é um tempo pequeno demais.',
+        'Responder dúvidas gerais, sem dados pessoais nem ferramentas, até ele voltar.',
+        'Derrubar o site inteiro, para que nenhum pedido fique sem exame no período.',
+      ],
+      correctIndex: 1,
+      explanation: 'O serviço continua com o que tem baixo risco. Seguir normalmente deixa uma janela que um atacante pode esperar ou provocar. Derrubar o site transforma uma falha do filtro em prejuízo para todos os clientes.',
+    },
+    {
+      title: 'Idioma esquecido',
+      prompt: 'No geral, o filtro barra 0,5% das mensagens legítimas. Separando por idioma, são 0,3% em português e 9% em espanhol. O que fazer?',
+      options: [
+        'Manter, porque a média geral de 0,5% está dentro da meta da equipe.',
+        'Bloquear mensagens em espanhol, porque o filtro não foi feito para elas.',
+        'Tratar como defeito, ajustar para o espanhol e medir por grupo daqui em diante.',
+      ],
+      correctIndex: 2,
+      explanation: 'A média escondeu um grupo barrado 30 vezes mais. Isso é um erro de atendimento e pode ser discriminação. Até o ajuste, dá para trocar o bloqueio por redução de ferramentas nesse idioma. Recusar o idioma aumenta o problema.',
+    },
+    {
+      title: 'O relatório do mês',
+      prompt: 'A diretoria quer um único número para saber se a proteção vai bem. O que você propõe?',
+      options: [
+        'O total de bloqueios, que mostra quanto trabalho o filtro fez no período.',
+        'A porcentagem de ataques pegos, que é o motivo de o filtro ter sido comprado.',
+        'A quantidade de reclamações, porque elas mostram o que os clientes sentem.',
+        'Dois números juntos: ataques que causaram efeito e pessoas barradas por engano.',
+      ],
+      correctIndex: 3,
+      explanation: 'Um número sozinho convida a piorar o outro. Muitos bloqueios podem ser muitos erros. A taxa de ataques pegos ignora quem foi barrado. Muita gente desiste sem reclamar, e por isso as queixas mostram só uma parte.',
+    },
+  ],
+};
