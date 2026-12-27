@@ -7,7 +7,7 @@ import { FormattedText } from './FormattedText';
 const REPO_TREE = 'https://github.com/madmax-dev-br/sentinela-cybersec-ai/tree/main/';
 const PASS_RATIO = 0.8;
 
-const TONE = { attack: '#C83E2B', defense: '#1D6F42', neutral: '#141517' };
+const TONE = { attack: 'var(--bad)', defense: 'var(--ok)', neutral: 'var(--ink)' };
 
 /** Quebra o rótulo em linhas curtas: SVG não faz isso sozinho. */
 function wrap(text: string, max: number): string[] {
@@ -45,9 +45,9 @@ export const SequenceDiagramView: React.FC<{ diagram: SequenceDiagram }> = ({ di
     .join(' ');
 
   return (
-    <figure className="bg-white border border-[#E2DFD7] p-4 space-y-3">
-      <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#5C616B]">
-        Diagrama — {diagram.title}
+    <figure className="panel p-4 space-y-3">
+      <div className="text-xs tabular-nums text-muted">
+        Diagrama: {diagram.title}
       </div>
       <div className="overflow-x-auto" tabIndex={0} role="group" aria-label={`Diagrama: ${diagram.title}`}>
         <svg
@@ -60,10 +60,10 @@ export const SequenceDiagramView: React.FC<{ diagram: SequenceDiagram }> = ({ di
         >
           {diagram.actors.map((a, i) => (
             <g key={a}>
-              <line x1={x(i)} x2={x(i)} y1={44} y2={height} stroke="#C9C5BA" strokeDasharray="3 4" />
-              <rect x={x(i) - col / 2 + 6} y={8} width={col - 12} height={36} fill="#EFECE6" stroke="#C9C5BA" />
+              <line x1={x(i)} x2={x(i)} y1={44} y2={height} stroke="var(--line-strong)" strokeDasharray="3 4" />
+              <rect x={x(i) - col / 2 + 6} y={8} width={col - 12} height={36} rx={6} fill="var(--track)" stroke="var(--line-strong)" />
               {wrap(a, Math.floor((col - 20) / 6.6)).map((l, li, all) => (
-                <text key={l} x={x(i)} y={30 + (li - (all.length - 1) / 2) * 13} textAnchor="middle" fill="#141517" fontWeight="600">
+                <text key={l} x={x(i)} y={30 + (li - (all.length - 1) / 2) * 13} textAnchor="middle" fill="var(--ink)" fontWeight="600">
                   {l}
                 </text>
               ))}
@@ -83,7 +83,7 @@ export const SequenceDiagramView: React.FC<{ diagram: SequenceDiagram }> = ({ di
                   const w = l.length * 6.6 + 6;
                   return (
                     <g key={li}>
-                      <rect x={mid - w / 2} y={cy - 10} width={w} height={LINE} fill="#FFFFFF" />
+                      <rect x={mid - w / 2} y={cy - 10} width={w} height={LINE} fill="var(--surface)" />
                       <text x={mid} y={cy + 1} textAnchor="middle" fill={color}>
                         {l}
                       </text>
@@ -103,7 +103,7 @@ export const SequenceDiagramView: React.FC<{ diagram: SequenceDiagram }> = ({ di
           })}
         </svg>
       </div>
-      <figcaption className="text-xs text-[#52565E] leading-relaxed">
+      <figcaption className="text-xs text-soft leading-relaxed">
         <FormattedText text={diagram.caption} />
       </figcaption>
     </figure>
@@ -111,15 +111,15 @@ export const SequenceDiagramView: React.FC<{ diagram: SequenceDiagram }> = ({ di
 };
 
 const CodeBlock: React.FC<{ code: string }> = ({ code }) => (
-  <pre className="p-4 bg-[#151618] text-xs font-mono-tech text-[#E6E4DF] overflow-x-auto leading-relaxed">{code}</pre>
+  <pre className="p-4 bg-term text-xs font-code text-[#E6E4DF] overflow-x-auto leading-relaxed rounded-lg">{code}</pre>
 );
 
 const Steps: React.FC<{ steps: { text: string; code?: string }[] }> = ({ steps }) => (
   <ol className="space-y-4">
     {steps.map((s, i) => (
       <li key={i} className="space-y-2">
-        <p className="text-sm text-[#2C2F36] leading-relaxed">
-          <span className="font-mono-tech text-xs text-[#C83E2B] mr-2">{i + 1}.</span>
+        <p className="text-sm text-body leading-relaxed">
+          <span className="tabular-nums text-sm font-semibold text-link mr-2">{i + 1}.</span>
           <FormattedText text={s.text} />
         </p>
         {s.code && <CodeBlock code={s.code} />}
@@ -129,32 +129,32 @@ const Steps: React.FC<{ steps: { text: string; code?: string }[] }> = ({ steps }
 );
 
 export const WorkedExampleView: React.FC<{ example: WorkedExample }> = ({ example }) => (
-  <section className="space-y-4 pt-4 border-t border-[#E2DFD7]">
-    <h2 className="font-editorial text-2xl font-medium text-[#141517]">Exemplo resolvido — {example.title}</h2>
-    <p className="text-[15px] text-[#2C2F36] leading-[1.75]">
+  <section className="space-y-4 pt-4 border-t border-line">
+    <h2 className="font-display text-2xl font-semibold text-ink">Exemplo resolvido: {example.title}</h2>
+    <p className="text-[15px] text-body leading-[1.75]">
       <FormattedText text={example.intro} />
     </p>
     <Steps steps={example.steps} />
-    <p className="text-sm text-[#3F434B] bg-white border border-[#E2DFD7] p-4 leading-relaxed">
-      <strong className="text-[#141517]">Conclusão:</strong> <FormattedText text={example.conclusion} />
+    <p className="text-sm text-body panel p-4 leading-relaxed">
+      <strong className="text-ink">Conclusão:</strong> <FormattedText text={example.conclusion} />
     </p>
   </section>
 );
 
 export const CommonErrors: React.FC<{ items: { error: string; consequence: string; detection: string }[] }> = ({ items }) => (
-  <section className="space-y-4 pt-4 border-t border-[#E2DFD7]">
-    <h2 className="font-editorial text-2xl font-medium text-[#141517]">Erros comuns e como detectar</h2>
+  <section className="space-y-4 pt-4 border-t border-line">
+    <h2 className="font-display text-2xl font-semibold text-ink">Erros comuns e como detectar</h2>
     <ul className="space-y-2.5">
       {items.map((it) => (
-        <li key={it.error} className="p-4 bg-white border border-[#E2DFD7] text-sm text-[#2C2F36] leading-relaxed space-y-1">
-          <p className="font-semibold text-[#141517]">
+        <li key={it.error} className="p-4 bg-surface border border-line text-sm text-body leading-relaxed space-y-1 rounded-lg">
+          <p className="font-semibold text-ink">
             <FormattedText text={it.error} />
           </p>
           <p>
             <FormattedText text={it.consequence} />
           </p>
           <p>
-            <span className="font-mono-tech text-[11px] uppercase text-[#1D6F42] font-semibold mr-2">Como detectar:</span>
+            <span className="tabular-nums text-xs text-ok font-semibold mr-2">Como detectar:</span>
             <FormattedText text={it.detection} />
           </p>
         </li>
@@ -164,31 +164,31 @@ export const CommonErrors: React.FC<{ items: { error: string; consequence: strin
 );
 
 export const LabGuide: React.FC<{ lab: LessonLab }> = ({ lab }) => (
-  <section className="bg-white border border-[#D4D0C5] p-6 space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] pb-3 text-[11px] font-mono-tech uppercase">
-      <span className="tracking-[0.14em] text-[#C83E2B] font-semibold">Laboratório {lab.id}</span>
-      <span className="text-[#5C616B]">
+  <section className="panel p-6 space-y-4">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-xs tabular-nums">
+      <span className="text-link font-semibold">Laboratório {lab.id}</span>
+      <span className="text-muted">
         {lab.minutes} min • {lab.requirement}
       </span>
     </div>
-    <h2 className="font-editorial text-2xl font-medium text-[#141517]">{lab.title}</h2>
-    <p className="text-sm text-[#2C2F36] leading-relaxed">
+    <h2 className="font-display text-2xl font-semibold text-ink">{lab.title}</h2>
+    <p className="text-sm text-body leading-relaxed">
       <FormattedText text={lab.goal} />
     </p>
-    <p className="text-sm text-[#2C2F36] leading-relaxed p-3 bg-[#FAF9F6] border-l-2 border-[#B45309]">
+    <p className="text-sm text-body leading-relaxed p-3 bg-sunk border-l-2 border-warn rounded-lg">
       <strong>Antes de começar:</strong> <FormattedText text={lab.safety} />
     </p>
     <Steps steps={lab.steps} />
-    <p className="text-sm text-[#2C2F36] leading-relaxed">
+    <p className="text-sm text-body leading-relaxed">
       <strong>Entrega:</strong> <FormattedText text={lab.deliverable} />
     </p>
     <a
       href={REPO_TREE + lab.path}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 text-xs font-mono-tech px-3 py-2 bg-[#141517] text-[#F7F6F2] hover:bg-[#2A2C30]"
+      className="inline-flex items-center gap-1 text-xs tabular-nums px-3 py-2 bg-strong text-on-strong hover:bg-strong-hover"
     >
-      ARQUIVOS DO LAB <ArrowUpRight className="w-3.5 h-3.5" />
+      Arquivos do laboratório <ArrowUpRight className="w-3.5 h-3.5" />
     </a>
   </section>
 );
@@ -227,25 +227,25 @@ export const BrowserLabView: React.FC<{ lab: BrowserLab; solved: boolean; onSolv
   };
 
   return (
-    <section className="bg-white border border-[#D4D0C5] p-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] pb-3 text-[11px] font-mono-tech uppercase">
-        <span className="tracking-[0.14em] text-[#C83E2B] font-semibold">Laboratório {lab.label}</span>
-        <span className="text-[#5C616B]">
+    <section className="panel p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-xs tabular-nums">
+        <span className="text-link font-semibold">Laboratório {lab.label}</span>
+        <span className="text-muted">
           {lab.minutes} min • no navegador • acerte {lab.passCount} de {total} (+{LAB_XP} pts)
-          {solved && <strong className="text-[#1D6F42] ml-2">CONCLUÍDO</strong>}
+          {solved && <strong className="text-ok ml-2">Concluído</strong>}
         </span>
       </div>
-      <h2 className="font-editorial text-2xl font-medium text-[#141517]">{lab.title}</h2>
-      <p className="text-sm text-[#2C2F36] leading-relaxed">
+      <h2 className="font-display text-2xl font-semibold text-ink">{lab.title}</h2>
+      <p className="text-sm text-body leading-relaxed">
         <FormattedText text={lab.goal} />
       </p>
 
       {lab.items.map((it, qi) => {
         const right = answers[qi] === it.correctIndex;
         return (
-          <fieldset key={it.title} className="min-w-0 space-y-2.5 pt-5 border-t border-[#EFECE6]" disabled={submitted}>
+          <fieldset key={it.title} className="min-w-0 space-y-2.5 pt-5 border-t border-line" disabled={submitted}>
             <legend className="sr-only">{it.title}</legend>
-            <p className="text-sm text-[#141517] leading-relaxed">
+            <p className="text-sm text-ink leading-relaxed">
               <strong className="block text-[15px] mb-1">
                 {qi + 1}. {it.title}
               </strong>
@@ -255,12 +255,12 @@ export const BrowserLabView: React.FC<{ lab: BrowserLab; solved: boolean; onSolv
               {orders[qi].map((orig) => {
                 const picked = answers[qi] === orig;
                 let cls = picked
-                  ? 'bg-[#141517] border-[#141517] text-[#F7F6F2]'
-                  : 'bg-[#FAF9F6] border-[#E2DFD7] text-[#2C2F36] hover:border-[#ABA69B]';
+                  ? 'bg-strong border-strong text-on-strong'
+                  : 'bg-sunk border-line text-body hover:border-line-strong';
                 if (submitted) {
-                  if (orig === it.correctIndex) cls = 'bg-[#EFF8F2] border-[#1D6F42] text-[#141517]';
-                  else if (picked) cls = 'bg-[#FDF2F0] border-[#C83E2B] text-[#141517]';
-                  else cls = 'bg-[#FAF9F6] border-[#E2DFD7] text-[#2C2F36]';
+                  if (orig === it.correctIndex) cls = 'bg-ok-bg border-ok text-ink';
+                  else if (picked) cls = 'bg-bad-bg border-bad text-ink';
+                  else cls = 'bg-sunk border-line text-body';
                 }
                 return (
                   <button
@@ -268,7 +268,7 @@ export const BrowserLabView: React.FC<{ lab: BrowserLab; solved: boolean; onSolv
                     type="button"
                     aria-pressed={picked}
                     onClick={() => setAnswers((prev) => ({ ...prev, [qi]: orig }))}
-                    className={`w-full text-left p-3 border text-sm transition-colors cursor-pointer disabled:cursor-default ${cls}`}
+                    className={`rounded-lg w-full text-left p-3 border text-sm transition-colors cursor-pointer disabled:cursor-default ${cls}`}
                   >
                     <FormattedText text={it.options[orig]} />
                   </button>
@@ -276,7 +276,7 @@ export const BrowserLabView: React.FC<{ lab: BrowserLab; solved: boolean; onSolv
               })}
             </div>
             {submitted && (
-              <p className="text-sm text-[#2C2F36] p-3 bg-[#FAF9F6] border border-[#E2DFD7] leading-relaxed">
+              <p className="text-sm text-body p-3 bg-sunk border border-line leading-relaxed rounded-lg">
                 <strong>{right ? 'Correto. ' : 'Incorreto. '}</strong>
                 <FormattedText text={it.explanation} />
               </p>
@@ -290,19 +290,19 @@ export const BrowserLabView: React.FC<{ lab: BrowserLab; solved: boolean; onSolv
           type="button"
           onClick={submit}
           disabled={answered < total}
-          className="px-4 py-2 bg-[#141517] hover:bg-[#2A2C30] disabled:opacity-35 text-[#F7F6F2] text-xs font-mono-tech uppercase tracking-wider cursor-pointer"
+          className="px-4 py-2 bg-strong hover:bg-strong-hover disabled:opacity-35 text-on-strong text-xs tabular-nums cursor-pointer"
         >
           Conferir laboratório ({answered}/{total})
         </button>
       ) : (
         <div className="flex flex-wrap items-center gap-4" role="status">
-          <span className={`text-sm font-semibold ${passed ? 'text-[#1D6F42]' : 'text-[#C83E2B]'}`}>
+          <span className={`text-sm font-semibold ${passed ? 'text-ok' : 'text-bad'}`}>
             {correct} de {total} acertos. {passed ? 'Laboratório concluído.' : `Faltou chegar a ${lab.passCount}.`}
           </span>
           <button
             type="button"
             onClick={retry}
-            className="px-4 py-2 bg-white border border-[#D4D0C5] hover:bg-[#EFECE6] text-[#141517] text-xs font-mono-tech uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 bg-surface border border-line-strong hover:bg-track text-ink text-xs tabular-nums inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Refazer laboratório
           </button>
@@ -310,21 +310,21 @@ export const BrowserLabView: React.FC<{ lab: BrowserLab; solved: boolean; onSolv
       )}
 
       {submitted && passed && lab.document && (
-        <div className="space-y-3 pt-5 border-t border-[#EFECE6]">
+        <div className="space-y-3 pt-5 border-t border-line">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-[15px] font-semibold text-[#141517]">Documento montado</h3>
+            <h3 className="text-[15px] font-semibold text-ink">Documento montado</h3>
             <button
               type="button"
               onClick={() => navigator.clipboard?.writeText(documentText).then(() => setCopied(true), () => setCopied(false))}
-              className="px-4 py-2 bg-white border border-[#D4D0C5] hover:bg-[#EFECE6] text-[#141517] text-xs font-mono-tech uppercase tracking-wider cursor-pointer"
+              className="px-4 py-2 bg-surface border border-line-strong hover:bg-track text-ink text-xs tabular-nums cursor-pointer rounded-lg"
             >
               {copied ? 'Copiado' : 'Copiar'}
             </button>
           </div>
-          <pre className="p-4 bg-[#FAF9F6] border border-[#E2DFD7] text-xs font-mono-tech text-[#2C2F36] whitespace-pre-wrap leading-relaxed">
+          <pre className="p-4 bg-sunk border border-line text-xs font-code text-body whitespace-pre-wrap leading-relaxed rounded-lg">
             {documentText}
           </pre>
-          <p className="text-xs text-[#52565E] leading-relaxed">
+          <p className="text-xs text-soft leading-relaxed">
             Modelo para estudo. Em um trabalho real, o contrato e as regras passam pelo jurídico das duas partes.
           </p>
         </div>
@@ -359,29 +359,29 @@ export const LessonQuiz: React.FC<{ questions: LessonCheck[]; solved: boolean; o
   };
 
   return (
-    <section className="bg-white border border-[#E2DFD7] p-6 space-y-7">
-      <div className="flex items-center justify-between gap-3 text-[11px] font-mono-tech uppercase tracking-wider text-[#5C616B]">
+    <section className="panel p-6 space-y-7">
+      <div className="flex items-center justify-between gap-3 text-xs tabular-nums text-muted">
         <span>
           Questões da aula • acerte {needed} de {questions.length} (+40 pts)
         </span>
-        {solved && <span className="text-[#1D6F42] font-medium">RESOLVIDO</span>}
+        {solved && <span className="text-ok font-medium">Resolvido</span>}
       </div>
 
       {questions.map((q, qi) => (
         <fieldset key={q.question} className="min-w-0 space-y-2.5" disabled={submitted}>
-          <legend className="text-[15px] font-semibold text-[#141517] leading-snug mb-2.5">
+          <legend className="text-[15px] font-semibold text-ink leading-snug mb-2.5">
             {qi + 1}. <FormattedText text={q.question} />
           </legend>
           {q.codeSnippet && <CodeBlock code={q.codeSnippet} />}
           {orders[qi].map((orig, shown) => {
             const picked = answers[qi] === orig;
             let cls = picked
-              ? 'bg-[#141517] border-[#141517] text-[#F7F6F2]'
-              : 'bg-[#FAF9F6] border-[#E2DFD7] text-[#2C2F36] hover:border-[#ABA69B]';
+              ? 'bg-strong border-strong text-on-strong'
+              : 'bg-sunk border-line text-body hover:border-line-strong';
             if (submitted) {
-              if (orig === q.correctIndex) cls = 'bg-[#EFF8F2] border-[#1D6F42] text-[#141517]';
-              else if (picked) cls = 'bg-[#FDF2F0] border-[#C83E2B] text-[#141517]';
-              else cls = 'bg-[#FAF9F6] border-[#E2DFD7] text-[#2C2F36]';
+              if (orig === q.correctIndex) cls = 'bg-ok-bg border-ok text-ink';
+              else if (picked) cls = 'bg-bad-bg border-bad text-ink';
+              else cls = 'bg-sunk border-line text-body';
             }
             return (
               <button
@@ -389,15 +389,15 @@ export const LessonQuiz: React.FC<{ questions: LessonCheck[]; solved: boolean; o
                 type="button"
                 aria-pressed={picked}
                 onClick={() => setAnswers((prev) => ({ ...prev, [qi]: orig }))}
-                className={`w-full text-left p-3.5 border text-sm transition-colors cursor-pointer disabled:cursor-default ${cls}`}
+                className={`rounded-lg w-full text-left p-3.5 border text-sm transition-colors cursor-pointer disabled:cursor-default ${cls}`}
               >
-                <span className="font-mono-tech text-xs mr-2.5 opacity-75">{String.fromCharCode(65 + shown)}.</span>
+                <span className="tabular-nums text-xs mr-2.5 opacity-75">{String.fromCharCode(65 + shown)}.</span>
                 <FormattedText text={q.options[orig]} />
               </button>
             );
           })}
           {submitted && (
-            <p className="text-sm text-[#2C2F36] p-3.5 bg-[#FAF9F6] border border-[#E2DFD7] leading-relaxed">
+            <p className="text-sm text-body p-3.5 bg-sunk border border-line leading-relaxed rounded-lg">
               <strong>{answers[qi] === q.correctIndex ? 'Correto. ' : 'Incorreto. '}</strong>
               <FormattedText text={q.explanation} />
             </p>
@@ -410,19 +410,19 @@ export const LessonQuiz: React.FC<{ questions: LessonCheck[]; solved: boolean; o
           type="button"
           onClick={submit}
           disabled={answered < questions.length}
-          className="px-4 py-2 bg-[#141517] hover:bg-[#2A2C30] disabled:opacity-35 text-[#F7F6F2] text-xs font-mono-tech uppercase tracking-wider cursor-pointer"
+          className="px-4 py-2 bg-strong hover:bg-strong-hover disabled:opacity-35 text-on-strong text-xs tabular-nums cursor-pointer"
         >
           Corrigir ({answered}/{questions.length} respondidas)
         </button>
       ) : (
         <div className="flex flex-wrap items-center gap-4" role="status">
-          <span className={`text-sm font-semibold ${passed ? 'text-[#1D6F42]' : 'text-[#C83E2B]'}`}>
+          <span className={`text-sm font-semibold ${passed ? 'text-ok' : 'text-bad'}`}>
             {correct} de {questions.length} acertos. {passed ? 'Aula aprovada.' : `Faltou chegar a ${needed}.`}
           </span>
           <button
             type="button"
             onClick={retry}
-            className="px-4 py-2 bg-white border border-[#D4D0C5] hover:bg-[#EFECE6] text-[#141517] text-xs font-mono-tech uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 bg-surface border border-line-strong hover:bg-track text-ink text-xs tabular-nums inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Refazer
           </button>

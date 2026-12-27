@@ -21,7 +21,7 @@ export const FormattedText: React.FC<FormattedTextProps> = ({ text }) => {
       {parts.map((part, idx) => {
         if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
           return (
-            <code key={idx} className="font-mono-tech text-[0.92em] break-words">
+            <code key={idx} className="font-code text-[0.92em] break-words">
               {part.slice(1, -1)}
             </code>
           );

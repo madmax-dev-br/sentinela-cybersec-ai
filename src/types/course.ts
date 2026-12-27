@@ -269,4 +269,6 @@ export interface UserProgress {
   xp: number;
   streakDays: number;
   lastActiveDate: string;
+  /** Aula aberta por último, para o botão "Continuar aula". */
+  lastLessonId?: string;
 }

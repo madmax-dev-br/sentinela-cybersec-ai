@@ -6,8 +6,12 @@ function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-export function getInitialProgress(): UserProgress {
-  const fallback: UserProgress = {
+export const DEFAULT_STUDENT_NAME = 'Especialista Cyber AI';
+
+/** Completa campos que faltam e atualiza a contagem de dias seguidos. */
+export function normalizeProgress(parsed: Partial<UserProgress>): UserProgress {
+  const today = todayIso();
+  const merged: UserProgress = {
     completedLessons: [],
     solvedLessonChecks: [],
     capturedFlags: [],
@@ -18,30 +22,40 @@ export function getInitialProgress(): UserProgress {
     customFlashcards: [],
     bestExamScore: null,
     examAttempts: 0,
-    studentName: 'Especialista Cyber AI',
+    studentName: DEFAULT_STUDENT_NAME,
     xp: 0,
     streakDays: 1,
-    lastActiveDate: todayIso(),
+    lastActiveDate: today,
+    ...parsed,
   };
 
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Partial<UserProgress>;
-    const merged: UserProgress = { ...fallback, ...parsed };
+  if (merged.lastActiveDate !== today) {
+    const prevDate = new Date(merged.lastActiveDate + 'T00:00:00');
+    const currDate = new Date(today + 'T00:00:00');
+    const diffDays = Math.round((currDate.getTime() - prevDate.getTime()) / (24 * 60 * 60 * 1000));
+    merged.streakDays = diffDays === 1 ? merged.streakDays + 1 : 1;
+    merged.lastActiveDate = today;
+  }
+  return merged;
+}
 
-    // Update daily streak smoothly
-    const today = todayIso();
-    if (merged.lastActiveDate !== today) {
-      const prevDate = new Date(merged.lastActiveDate + 'T00:00:00');
-      const currDate = new Date(today + 'T00:00:00');
-      const diffDays = Math.round((currDate.getTime() - prevDate.getTime()) / (24 * 60 * 60 * 1000));
-      merged.streakDays = diffDays === 1 ? merged.streakDays + 1 : 1;
-      merged.lastActiveDate = today;
-    }
-    return merged;
+export function getInitialProgress(): UserProgress {
+  try {
+    return normalizeProgress((JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') ?? {}) as Partial<UserProgress>);
   } catch {
-    return fallback;
+    return normalizeProgress({});
+  }
+}
+
+/** Ao sair da conta: apaga deste navegador o progresso, a prova e as etapas de laboratório. O tema fica. */
+export function clearStudyData(): void {
+  try {
+    const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? '');
+    keys
+      .filter((k) => k === STORAGE_KEY || k.startsWith('sentinela_exame_') || k.startsWith('sentinela-etapas-'))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // nada a limpar
   }
 }
 

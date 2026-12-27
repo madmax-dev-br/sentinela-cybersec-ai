@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import React, { useCallback, useState, useEffect } from 'react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { FlashcardItem, NavSection, UserProgress } from './types/course';
 import { getInitialProgress, saveProgress } from './utils/storage';
 import { rateFlashcardSM2 } from './utils/sm2';
-import { vmEnvironments } from './data/vmEnvironments';
+import { applyTheme, chooseTheme, currentTheme, followSystemTheme } from './utils/theme';
+import { useCloudSync } from './cloud/useCloudSync';
+import { AccountMenu } from './components/AccountMenu';
+import { Logo } from './components/Logo';
 import { DashboardView } from './components/DashboardView';
 import { CurriculumView } from './components/CurriculumView';
 import { VmCyberRangeView } from './components/VmCyberRangeView';
@@ -20,6 +23,11 @@ export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => getInitialProgress());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [theme, setTheme] = useState(currentTheme);
+  const cloud = useCloudSync(progress, setProgress);
+
+  useEffect(() => applyTheme(theme), [theme]);
+  useEffect(() => followSystemTheme(setTheme), []);
 
   useEffect(() => {
     saveProgress(progress);
@@ -55,6 +63,10 @@ export function App() {
       };
     });
   };
+
+  const handleOpenLesson = useCallback((lessonId: string) => {
+    setProgress((prev) => (prev.lastLessonId === lessonId ? prev : { ...prev, lastLessonId: lessonId }));
+  }, []);
 
   const handleSolveLessonCheck = (lessonId: string) => {
     setProgress((prev) => {
@@ -161,106 +173,92 @@ export function App() {
     });
   };
 
-  const totalFlags = vmEnvironments.reduce((acc, vm) => acc + vm.objectives.length, 0);
-
   const navItems: { id: NavSection; label: string }[] = [
     { id: 'dashboard', label: 'Início' },
-    { id: 'curriculum', label: 'Currículo' },
-    { id: 'vm-lab', label: 'Máquina Virtual' },
+    { id: 'curriculum', label: 'Aulas' },
+    { id: 'vm-lab', label: 'Máquina virtual' },
     { id: 'ai-playground', label: 'Lab de IA' },
     { id: 'flashcards', label: 'Flashcards' },
     { id: 'exam', label: 'Exame' },
     { id: 'cheatsheet', label: 'Referência' },
   ];
 
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    chooseTheme(next);
+    setTheme(next);
+  };
+
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-[#141517] flex flex-col">
-      {/* Top Editorial Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-[#F7F6F2]/95 backdrop-blur-sm border-b border-[#E2DFD7] no-print">
-        <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 h-15 flex items-center justify-between gap-6">
-          {/* Brand Wordmark */}
-          <button
-            onClick={() => handleNavigate('dashboard')}
-            className="flex items-center gap-2.5 text-left cursor-pointer shrink-0 group"
-          >
-            <span className="w-6 h-6 bg-[#141517] text-[#F7F6F2] flex items-center justify-center font-mono-tech text-xs font-semibold tracking-tighter">
-              S/
-            </span>
-            <span className="font-semibold tracking-[-0.02em] text-[15px] text-[#141517]">
-              Sentinela
-            </span>
-            <span className="hidden sm:inline-block text-[11px] font-mono-tech text-[#5C616B] border-l border-[#D8D4CA] pl-2.5">
-              SEC & IA
-            </span>
+    <div className="min-h-screen bg-page text-ink flex flex-col">
+      <header className="sticky top-0 z-40 bg-surface border-b border-line no-print">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <button onClick={() => handleNavigate('dashboard')} className="flex items-center gap-2.5 cursor-pointer shrink-0">
+            <Logo className="w-9 h-9" />
+            <span className="font-display font-bold text-xl text-ink">Sentinela</span>
           </button>
 
-          {/* Horizontal Nav Links */}
-          <nav className="hidden md:flex items-center h-full gap-0.5 shrink-0">
+          <nav aria-label="Seções do curso" className="hidden lg:flex items-center h-full shrink-0">
             {navItems.map((item) => {
               const active = section === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => handleNavigate(item.id)}
-                  className={`relative h-full px-2.5 lg:px-3 text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer flex items-center focus:outline-none focus-visible:underline ${
-                    active
-                      ? 'text-[#141517]'
-                      : 'text-[#52565E] hover:text-[#141517]'
+                  aria-current={active ? 'page' : undefined}
+                  className={`h-full px-3 text-[15px] whitespace-nowrap cursor-pointer rounded-none border-b-4 border-t-4 border-t-transparent ${
+                    active ? 'text-ink font-bold border-b-beacon' : 'text-soft hover:text-ink border-b-transparent'
                   }`}
                 >
                   {item.label}
-                  {active && (
-                    <span className="absolute bottom-0 left-2.5 right-2.5 h-[2px] bg-[#141517]" />
-                  )}
                 </button>
               );
             })}
           </nav>
 
-          {/* Minimal Tabular Telemetry */}
-          <div className="flex items-center gap-4 shrink-0">
-            <div className="hidden sm:flex items-center gap-3 text-[11px] font-mono-tech text-[#52565E]">
-              <span>
-                FLAGS <strong className="text-[#141517]">{progress.capturedFlags.length}/{totalFlags}</strong>
-              </span>
-              <span className="text-[#D2CEC4]">|</span>
-              <span>
-                <strong className="text-[#141517]">{progress.xp}</strong> PTS
-              </span>
-            </div>
-
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              onClick={toggleTheme}
+              className="w-10 h-10 inline-flex items-center justify-center text-ink hover:bg-track cursor-pointer"
+              aria-label={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
+              title={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
+            >
+              {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
+            <AccountMenu cloud={cloud} onSignedOut={() => handleNavigate('dashboard')} />
             <button
               onClick={() => setMobileMenuOpen((o) => !o)}
-              className="md:hidden p-1.5 text-[#141517] border border-[#E2DFD7] bg-white cursor-pointer"
-              aria-label="Abrir menu"
+              className="lg:hidden w-10 h-10 inline-flex items-center justify-center text-ink hover:bg-track cursor-pointer"
+              aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={mobileMenuOpen}
             >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Nav Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-b border-[#E2DFD7] px-4 py-3 space-y-1">
+          <nav aria-label="Seções do curso" className="lg:hidden border-t border-line p-3 space-y-1">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => handleNavigate(item.id)}
-                className={`w-full text-left px-3 py-2 text-sm font-medium cursor-pointer ${
+                aria-current={section === item.id ? 'page' : undefined}
+                className={`w-full text-left px-4 py-3 text-base cursor-pointer ${
                   section === item.id
-                    ? 'bg-[#F7F6F2] text-[#141517] border-l-2 border-[#C83E2B]'
-                    : 'text-[#52565E]'
+                    ? 'bg-sunk text-ink font-bold shadow-[inset_4px_0_0_var(--color-beacon)]'
+                    : 'text-soft'
                 }`}
               >
                 {item.label}
               </button>
             ))}
-          </div>
+          </nav>
         )}
       </header>
 
       {/* Active Page Content */}
-      <main className="flex-1 max-w-[1260px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {section === 'dashboard' && (
           <DashboardView progress={progress} onNavigate={handleNavigate} />
         )}
@@ -273,6 +271,7 @@ export function App() {
             onSolveLessonCheck={handleSolveLessonCheck}
             onSolveLab={handleSolvePlayground}
             onNavigate={handleNavigate}
+            onOpenLesson={handleOpenLesson}
           />
         )}
         {section === 'vm-lab' && (
@@ -319,17 +318,15 @@ export function App() {
         )}
       </main>
 
-      {/* Subtle Editorial Footer */}
-      <footer className="border-t border-[#E2DFD7] py-6 mt-12 no-print">
-        <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#5C616B] font-mono-tech">
-          <span>SENTINELA // MANUAL INTERATIVO DE CIBERSEGURANÇA & SEGURANÇA DE IA</span>
-          <span>ED. 2026 • OWASP LLM 2026 • MITRE ATLAS • NIST PQC</span>
-        </div>
+      <footer className="border-t border-line py-8 mt-12 no-print">
+        <p className="max-w-[1200px] mx-auto px-4 sm:px-6 text-sm text-soft">
+          Sentinela, curso aberto de cibersegurança e segurança de IA. Edição de 2026.
+        </p>
       </footer>
 
-      {/* Crisp Ink Notification Toast */}
+      {/* Aviso rápido */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-[#141517] text-[#F7F6F2] text-xs font-mono-tech border border-[#2C2E33] shadow-lg no-print">
+        <div role="status" className="fixed bottom-5 right-5 left-5 sm:left-auto z-50 px-5 py-3 rounded-xl bg-night text-white text-[15px] border border-night-line shadow-xl no-print">
           {toast}
         </div>
       )}

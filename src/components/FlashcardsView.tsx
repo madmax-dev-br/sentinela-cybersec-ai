@@ -127,15 +127,12 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[#E2DFD7]">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-line">
         <div>
-          <div className="text-[11px] font-mono-tech uppercase tracking-[0.14em] text-[#C83E2B] font-medium">
-            Repetição Espaçada SM-2 • {allCards.length} Fichas Técnicas
-          </div>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#141517] mt-1">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink mt-1">
             Flashcards de Retenção
           </h1>
-          <p className="text-sm text-[#52565E] mt-1">
+          <p className="text-sm text-soft mt-1">
             Estude com fichas de revisão espaçada cobrindo OWASP LLM 2026, MITRE ATLAS, MCP, PQC, AppSec e Blue Team.
           </p>
         </div>
@@ -143,22 +140,22 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setMode(mode === 'study' ? 'browse' : 'study')}
-            className="px-3.5 py-2 bg-white border border-[#D4D0C5] hover:bg-[#EFECE6] text-[#141517] text-xs font-mono-tech inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 bg-surface border border-line-strong hover:bg-track text-ink text-xs tabular-nums inline-flex items-center gap-1.5 cursor-pointer"
           >
             {mode === 'study' ? <Grid className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            {mode === 'study' ? 'VER TODOS EM GRADE' : 'MODO ESTUDO'}
+            {mode === 'study' ? 'Ver todos em grade' : 'Modo estudo'}
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-3.5 py-2 bg-[#141517] hover:bg-[#2A2C30] text-[#F7F6F2] text-xs font-mono-tech inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 bg-strong hover:bg-strong-hover text-on-strong text-xs tabular-nums inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" /> NOVA FICHA
+            <Plus className="w-3.5 h-3.5" /> Nova ficha
           </button>
         </div>
       </div>
 
       {/* Filter Toolbar */}
-      <div className="bg-white border border-[#E2DFD7] p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="panel p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={moduleFilter}
@@ -167,7 +164,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               setCardIndex(0);
               setFlipped(false);
             }}
-            className="bg-[#FAF9F6] border border-[#D4D0C5] px-3 py-1.5 text-xs text-[#141517] focus:outline-none focus:border-[#141517]"
+            className="bg-sunk border border-line-strong px-3 py-1.5 text-xs text-ink focus:outline-none focus:border-strong rounded-lg"
           >
             <option value="all">Todos os Módulos ({allCards.length})</option>
             {courseModules.map((m) => (
@@ -177,7 +174,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             ))}
           </select>
 
-          <div className="flex border border-[#D4D0C5]">
+          <div className="flex border border-line-strong rounded-lg overflow-hidden">
             {[
               { id: 'due' as const, label: `Revisar (${totalDue})` },
               { id: 'all' as const, label: `Todos (${allCards.length})` },
@@ -190,10 +187,10 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                   setCardIndex(0);
                   setFlipped(false);
                 }}
-                className={`px-3 py-1.5 text-xs font-mono-tech cursor-pointer ${
+                className={`px-3 py-1.5 text-xs tabular-nums cursor-pointer ${
                   statusFilter === st.id
-                    ? 'bg-[#141517] text-[#F7F6F2]'
-                    : 'bg-white text-[#52565E] hover:text-[#141517]'
+                    ? 'bg-strong text-on-strong'
+                    : 'bg-surface text-soft hover:text-ink'
                 }`}
               >
                 {st.label}
@@ -203,7 +200,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         </div>
 
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-[#5C616B] absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             value={search}
             onChange={(e) => {
@@ -211,7 +208,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               setCardIndex(0);
             }}
             placeholder="Filtrar tag ou termo..."
-            className="bg-[#FAF9F6] border border-[#D4D0C5] pl-8 pr-3 py-1.5 text-xs text-[#141517] placeholder:text-[#5C616B] focus:outline-none focus:border-[#141517] w-48"
+            className="bg-sunk border border-line-strong pl-8 pr-3 py-1.5 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-strong w-48 rounded-lg"
           />
         </div>
       </div>
@@ -220,11 +217,11 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
       {mode === 'study' ? (
         activeCard ? (
           <div className="max-w-[760px] mx-auto space-y-5 pt-2">
-            <div className="flex items-center justify-between text-[11px] font-mono-tech text-[#5C616B]">
+            <div className="flex items-center justify-between text-xs tabular-nums text-muted">
               <span>
-                FICHA {safeIndex + 1} DE {filteredCards.length} • {activeCard.category.toUpperCase()}
+                Ficha {safeIndex + 1} de {filteredCards.length}, {activeCard.category}
               </span>
-              <span>ATALHOS: [ESPAÇO] VIRAR • [1–4] AVALIAR</span>
+              <span>Espaço vira, 1 a 4 avalia</span>
             </div>
 
             <div
@@ -237,14 +234,14 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 }`}
               >
                 {/* FRONT — Crisp Ruled Index Card */}
-                <div className="absolute inset-0 backface-hidden bg-white border border-[#D4D0C5] border-t-2 border-t-[#C83E2B] index-card-lines p-8 sm:p-10 flex flex-col justify-between shadow-[0_6px_24px_rgba(20,21,23,0.06)]">
-                  <div className="flex items-center justify-between text-[11px] font-mono-tech">
-                    <span className="text-[#C83E2B] font-semibold uppercase tracking-wider">
-                      PERGUNTA • {activeCard.difficulty}
+                <div className="absolute inset-0 backface-hidden bg-surface border border-line-strong border-t-4 border-t-beacon rounded-2xl p-8 sm:p-10 flex flex-col justify-between shadow-[0_6px_24px_rgba(20,21,23,0.06)]">
+                  <div className="flex items-center justify-between text-xs tabular-nums">
+                    <span className="text-link font-semibold">
+                      Pergunta • {activeCard.difficulty}
                     </span>
                     <div className="flex gap-1.5">
                       {activeCard.tags.slice(0, 3).map((t) => (
-                        <span key={t} className="px-1.5 py-0.5 bg-[#F7F6F2] border border-[#E2DFD7] text-[#52565E]">
+                        <span key={t} className="px-1.5 py-0.5 bg-page border border-line text-soft rounded-lg">
                           {t}
                         </span>
                       ))}
@@ -252,45 +249,45 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                   </div>
 
                   <div className="my-auto py-6 text-center">
-                    <h2 className="font-editorial text-2xl sm:text-[28px] leading-snug text-[#141517] font-medium">
+                    <h2 className="font-display text-2xl sm:text-[28px] leading-snug text-ink font-medium">
                       <FormattedText text={activeCard.front} />
                     </h2>
                   </div>
 
-                  <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono-tech text-[#5C616B]">
+                  <div className="flex items-center justify-center gap-1.5 text-xs tabular-nums text-muted">
                     <RotateCw className="w-3 h-3" />
-                    CLIQUE OU PRESSIONE ESPAÇO PARA VIRAR A FICHA
+                    Clique ou aperte espaço para virar
                   </div>
                 </div>
 
                 {/* BACK */}
-                <div className="absolute inset-0 backface-hidden rotate-y-180 bg-[#FAF9F6] border border-[#141517] border-t-2 border-t-[#141517] p-8 sm:p-10 flex flex-col justify-between shadow-[0_6px_24px_rgba(20,21,23,0.08)] overflow-y-auto">
-                  <div className="flex items-center justify-between text-[11px] font-mono-tech">
-                    <span className="text-[#1D6F42] font-semibold uppercase tracking-wider">
-                      RESPOSTA TÉCNICA
+                <div className="absolute inset-0 backface-hidden rotate-y-180 bg-sunk border border-strong border-t-4 border-t-ok rounded-2xl p-8 sm:p-10 flex flex-col justify-between shadow-[0_6px_24px_rgba(20,21,23,0.08)] overflow-y-auto">
+                  <div className="flex items-center justify-between text-xs tabular-nums">
+                    <span className="text-ok font-semibold ">
+                      Resposta
                     </span>
-                    <span className="text-[#5C616B]">{activeCard.category}</span>
+                    <span className="text-muted">{activeCard.category}</span>
                   </div>
 
                   <div className="space-y-3 my-4">
-                    <p className="text-base sm:text-[17px] text-[#141517] whitespace-pre-line leading-relaxed">
+                    <p className="text-base sm:text-[17px] text-ink whitespace-pre-line leading-relaxed">
                       <FormattedText text={activeCard.back} />
                     </p>
                     {activeCard.example && (
-                      <div className="p-3 bg-[#151618] text-[#DEDCD6] text-xs font-mono-tech">
+                      <div className="p-3 bg-term text-[#DEDCD6] text-xs font-code rounded-lg">
                         <span className="text-[#56B881]">Exemplo:</span> {activeCard.example}
                       </div>
                     )}
                     {activeCard.tip && (
-                      <div className="p-3 bg-white border-l-2 border-[#C83E2B] text-xs text-[#3F434B]">
-                        <strong className="text-[#141517]">Nota prática:</strong>{' '}
+                      <div className="p-3 bg-surface border-l-2 border-bad text-xs text-body">
+                        <strong className="text-ink">Nota prática:</strong>{' '}
                         <FormattedText text={activeCard.tip} />
                       </div>
                     )}
                   </div>
 
-                  <div className="text-center text-[11px] font-mono-tech text-[#5C616B]">
-                    AVALIE SUA MEMORIZAÇÃO ABAIXO PARA AGENDAR A PRÓXIMA REVISÃO
+                  <div className="text-center text-xs tabular-nums text-muted">
+                    Diga abaixo se foi fácil lembrar para agendar a próxima revisão
                   </div>
                 </div>
               </div>
@@ -299,18 +296,18 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             {flipped ? (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {[
-                  { rating: 1 as const, label: '1. Errei', border: 'border-[#C83E2B] hover:bg-[#FDF2F0]' },
-                  { rating: 2 as const, label: '2. Difícil', border: 'border-[#B45309] hover:bg-[#FEF9EE]' },
-                  { rating: 3 as const, label: '3. Bom', border: 'border-[#141517] hover:bg-[#EFECE6]' },
-                  { rating: 4 as const, label: '4. Fácil', border: 'border-[#1D6F42] hover:bg-[#EFF8F2]' },
+                  { rating: 1 as const, label: '1. Errei', border: 'border-bad hover:bg-bad-bg' },
+                  { rating: 2 as const, label: '2. Difícil', border: 'border-warn hover:bg-warn-bg' },
+                  { rating: 3 as const, label: '3. Bom', border: 'border-strong hover:bg-track' },
+                  { rating: 4 as const, label: '4. Fácil', border: 'border-ok hover:bg-ok-bg' },
                 ].map((btn) => (
                   <button
                     key={btn.rating}
                     onClick={() => handleRate(btn.rating)}
-                    className={`p-3 bg-white border ${btn.border} text-center transition-colors cursor-pointer`}
+                    className={`rounded-lg p-3 bg-surface border ${btn.border} text-center transition-colors cursor-pointer`}
                   >
-                    <div className="text-xs font-semibold text-[#141517]">{btn.label}</div>
-                    <div className="text-[11px] font-mono-tech text-[#5C616B] mt-0.5">
+                    <div className="text-xs font-semibold text-ink">{btn.label}</div>
+                    <div className="text-xs tabular-nums text-muted mt-0.5">
                       {formatNextIntervalPreview(flashcardProgress[activeCard.id], btn.rating)}
                     </div>
                   </button>
@@ -320,7 +317,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               <div className="flex justify-center">
                 <button
                   onClick={() => setFlipped(true)}
-                  className="px-6 py-2.5 bg-[#141517] hover:bg-[#2A2C30] text-[#F7F6F2] text-xs font-mono-tech uppercase tracking-wider cursor-pointer"
+                  className="px-6 py-2.5 bg-strong hover:bg-strong-hover text-on-strong text-xs tabular-nums cursor-pointer"
                 >
                   Mostrar Resposta (Espaço)
                 </button>
@@ -328,18 +325,18 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             )}
           </div>
         ) : (
-          <div className="max-w-xl mx-auto text-center p-10 bg-white border border-[#E2DFD7] space-y-4">
-            <h2 className="font-editorial text-2xl font-medium text-[#141517]">
+          <div className="max-w-xl mx-auto text-center p-10 panel space-y-4">
+            <h2 className="font-display text-2xl font-semibold text-ink">
               Fila de revisão concluída
             </h2>
-            <p className="text-sm text-[#52565E]">
+            <p className="text-sm text-soft">
               Todas as fichas agendadas para hoje neste filtro foram revisadas. Altere o filtro para "Todos" caso queira praticar novamente agora.
             </p>
             <button
               onClick={() => setStatusFilter('all')}
-              className="px-5 py-2.5 bg-[#141517] text-[#F7F6F2] text-xs font-mono-tech cursor-pointer"
+              className="px-5 py-2.5 bg-strong text-on-strong text-xs tabular-nums cursor-pointer"
             >
-              ESTUDAR TODOS OS CARTÕES
+              Estudar todos os cartões
             </button>
           </div>
         )
@@ -349,31 +346,31 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             const prog = flashcardProgress[card.id];
             const mastered = (prog?.repetitions ?? 0) >= 2;
             return (
-              <div key={card.id} className="p-4 bg-white border border-[#E2DFD7] flex flex-col justify-between space-y-3">
+              <div key={card.id} className="p-4 bg-surface border border-line flex flex-col justify-between space-y-3 rounded-lg">
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-[10px] font-mono-tech">
-                    <span className="text-[#5C616B] uppercase">{card.category}</span>
+                  <div className="flex items-center justify-between text-xs tabular-nums">
+                    <span className="text-muted">{card.category}</span>
                     <div className="flex items-center gap-2">
-                      <span className={mastered ? 'text-[#1D6F42] font-semibold' : 'text-[#B45309]'}>
-                        {mastered ? 'DOMINADO' : 'REVISAR'}
+                      <span className={mastered ? 'text-ok font-semibold' : 'text-warn'}>
+                        {mastered ? 'Dominado' : 'Revisar'}
                       </span>
                       {card.custom && (
-                        <button onClick={() => onDeleteCustomCard(card.id)} className="text-[#C83E2B] cursor-pointer">
+                        <button onClick={() => onDeleteCustomCard(card.id)} className="text-bad cursor-pointer">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>
                   </div>
-                  <h3 className="text-sm font-semibold text-[#141517]">
+                  <h3 className="text-sm font-semibold text-ink">
                     <FormattedText text={card.front} />
                   </h3>
-                  <p className="text-xs text-[#52565E] whitespace-pre-line leading-relaxed border-t border-[#EFECE6] pt-2">
+                  <p className="text-xs text-soft whitespace-pre-line leading-relaxed border-t border-line pt-2">
                     <FormattedText text={card.back} />
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1 pt-1">
                   {card.tags.map((t) => (
-                    <span key={t} className="text-[10px] font-mono-tech px-1.5 py-0.5 bg-[#F7F6F2] text-[#52565E]">
+                    <span key={t} className="text-xs tabular-nums px-1.5 py-0.5 bg-page text-soft">
                       {t}
                     </span>
                   ))}
@@ -386,21 +383,21 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
       {/* Add Card Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-[#141517]/60 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <form onSubmit={handleCreateCard} className="bg-white border border-[#D4D0C5] max-w-lg w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#EFECE6] pb-3">
-              <h3 className="font-editorial text-xl font-medium text-[#141517]">Nova Ficha de Estudo</h3>
-              <button type="button" onClick={() => setShowAddModal(false)} className="text-[#5C616B] hover:text-[#141517] cursor-pointer">
+        <div className="fixed inset-0 z-50 bg-[#070D1C]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <form onSubmit={handleCreateCard} className="bg-surface border border-line-strong max-w-lg w-full p-6 space-y-4 shadow-xl rounded-lg">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h3 className="font-display text-xl font-medium text-ink">Nova Ficha de Estudo</h3>
+              <button type="button" onClick={() => setShowAddModal(false)} className="text-muted hover:text-ink cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="text-[11px] font-mono-tech uppercase text-[#5C616B] block mb-1">Módulo</label>
+                <label className="text-xs tabular-nums text-muted block mb-1">Módulo</label>
                 <select
                   value={newModuleId}
                   onChange={(e) => setNewModuleId(e.target.value)}
-                  className="w-full bg-[#FAF9F6] border border-[#D4D0C5] px-3 py-2 text-sm text-[#141517]"
+                  className="w-full bg-sunk border border-line-strong px-3 py-2 text-sm text-ink rounded-lg"
                 >
                   {courseModules.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -410,40 +407,40 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 </select>
               </div>
               <div>
-                <label className="text-[11px] font-mono-tech uppercase text-[#5C616B] block mb-1">Frente (Pergunta)</label>
+                <label className="text-xs tabular-nums text-muted block mb-1">Frente (Pergunta)</label>
                 <textarea
                   required
                   rows={2}
                   value={newFront}
                   onChange={(e) => setNewFront(e.target.value)}
-                  className="w-full bg-[#FAF9F6] border border-[#D4D0C5] p-3 text-sm text-[#141517]"
+                  className="w-full bg-sunk border border-line-strong p-3 text-sm text-ink rounded-lg"
                 />
               </div>
               <div>
-                <label className="text-[11px] font-mono-tech uppercase text-[#5C616B] block mb-1">Verso (Resposta)</label>
+                <label className="text-xs tabular-nums text-muted block mb-1">Verso (Resposta)</label>
                 <textarea
                   required
                   rows={3}
                   value={newBack}
                   onChange={(e) => setNewBack(e.target.value)}
-                  className="w-full bg-[#FAF9F6] border border-[#D4D0C5] p-3 text-sm text-[#141517]"
+                  className="w-full bg-sunk border border-line-strong p-3 text-sm text-ink rounded-lg"
                 />
               </div>
               <div>
-                <label className="text-[11px] font-mono-tech uppercase text-[#5C616B] block mb-1">Exemplo / Comando (Opcional)</label>
+                <label className="text-xs tabular-nums text-muted block mb-1">Exemplo / Comando (Opcional)</label>
                 <input
                   value={newExample}
                   onChange={(e) => setNewExample(e.target.value)}
-                  className="w-full bg-[#FAF9F6] border border-[#D4D0C5] px-3 py-2 text-sm text-[#141517]"
+                  className="w-full bg-sunk border border-line-strong px-3 py-2 text-sm text-ink rounded-lg"
                 />
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 bg-white border border-[#D4D0C5] text-xs font-mono-tech cursor-pointer">
-                CANCELAR
+              <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 bg-surface border border-line-strong text-xs tabular-nums cursor-pointer">
+                Cancelar
               </button>
-              <button type="submit" className="px-4 py-2 bg-[#141517] text-[#F7F6F2] text-xs font-mono-tech cursor-pointer">
-                SALVAR FICHA
+              <button type="submit" className="px-4 py-2 bg-strong text-on-strong text-xs tabular-nums cursor-pointer">
+                Salvar ficha
               </button>
             </div>
           </form>

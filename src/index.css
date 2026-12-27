@@ -1,68 +1,190 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Os nomes abaixo viram classes (bg-surface, text-ink...). Os valores mudam com o tema. */
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-track: var(--track);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-soft: var(--soft);
+  --color-muted: var(--muted);
+  --color-strong: var(--strong);
+  --color-strong-hover: var(--strong-hover);
+  --color-on-strong: var(--on-strong);
+  --color-link: var(--link);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-line: var(--ok-line);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --color-bad-line: var(--bad-line);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-line: var(--warn-line);
+}
+
+/* Iguais nos dois temas: o farol, o painel noturno, os botões cheios e os terminais. */
+@theme {
+  --color-beacon: #ffc53d;
+  --color-beacon-hover: #ffd46b;
+  --color-on-beacon: #14213d;
+  --color-night: #14213d;
+  --color-night-line: #34466f;
+  --color-night-soft: #b9c6de;
+  --color-ok-fill: #17693f;
+  --color-bad-fill: #b3311f;
+  --color-term: #0b1326;
+  --color-term-deep: #070d1c;
+  --color-term-raised: #18233d;
+  --color-term-hover: #24324f;
+  --color-term-line: #2a3856;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --font-display: 'Archivo', 'Arial Narrow', sans-serif;
+  --font-sans: 'Atkinson Hyperlegible Next', -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 @layer base {
   :root {
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
-    --bg-paper: #F7F6F2;
-    --bg-surface: #FFFFFF;
-    --bg-muted: #EFECE6;
-    --border-hairline: #E2DFD7;
-    --border-strong: #C9C5BA;
-    --ink-primary: #141517;
-    --ink-secondary: #52565E;
-    --ink-muted: #5C616B;
-    --accent-signal: #C83E2B;
-    --accent-ok: #1D6F42;
-    --term-bg: #151618;
+    color-scheme: light;
+    --page: #edf1f7;
+    --surface: #ffffff;
+    --sunk: #f5f8fc;
+    --track: #dbe3ee;
+    --line: #d6deea;
+    --line-strong: #a9b7ca;
+    --ink: #14213d;
+    --body: #2b3856;
+    --soft: #465371;
+    --muted: #56637f;
+    --strong: #14213d;
+    --strong-hover: #24365f;
+    --on-strong: #ffffff;
+    --link: #2350b5;
+    --ok: #17693f;
+    --ok-bg: #e8f6ee;
+    --ok-line: #a6d8ba;
+    --bad: #b3311f;
+    --bad-bg: #fdefec;
+    --bad-line: #f0c2b9;
+    --warn: #8a4f00;
+    --warn-bg: #fff5dc;
+    --warn-line: #f0d48f;
+  }
+
+  /* Só na tela: impressões, como o certificado, saem sempre no tema claro. */
+  @media screen {
+    :root[data-theme='dark'] {
+      color-scheme: dark;
+      --page: #0e1730;
+      --surface: #172342;
+      --sunk: #111c37;
+      --track: #2b3a60;
+      --line: #2b3a60;
+      --line-strong: #4c5f8c;
+      --ink: #f1f5fc;
+      --body: #d5ddec;
+      --soft: #b3bfd6;
+      --muted: #9dabc8;
+      --strong: #e3eaf7;
+      --strong-hover: #ffffff;
+      --on-strong: #14213d;
+      --link: #93b8ff;
+      --ok: #74d9a0;
+      --ok-bg: #133830;
+      --ok-line: #2c6b55;
+      --bad: #ff9f8e;
+      --bad-bg: #3d2334;
+      --bad-line: #7d3f4c;
+      --warn: #ffcb6b;
+      --warn-bg: #38302b;
+      --warn-line: #75602f;
+    }
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--bg-paper);
-    color: var(--ink-primary);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: var(--page);
+    color: var(--ink);
   }
 
-  code, pre, kbd, samp {
-    font-family: var(--font-mono);
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-code);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    border-radius: 0.5rem;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-beacon);
+    color: var(--color-on-beacon);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition: none !important;
+      animation: none !important;
+    }
   }
 }
 
-.font-editorial {
-  font-family: var(--font-serif);
+@layer components {
+  .font-display {
+    font-stretch: 108%;
+    letter-spacing: -0.012em;
+  }
+
+  /* Superfície padrão do curso. */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+  }
 }
 
-.font-mono-tech {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Minimalist Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D2CEC4;
-  border-radius: 3px;
+  background: var(--line-strong);
+  border-radius: 4px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #ABA69B;
-}
-
 .dark-scroll::-webkit-scrollbar-thumb {
-  background: #33363C;
-}
-.dark-scroll::-webkit-scrollbar-thumb:hover {
-  background: #4B4F57;
+  background: #34466f;
 }
 
-/* 3D Physical Index Card Flip */
+/* Virada do flashcard */
 .perspective-1200 {
   perspective: 1200px;
 }
@@ -77,16 +199,9 @@
   transform: rotateY(180deg);
 }
 
-/* Physical index card subtle ruled lines */
-.index-card-lines {
-  background-image: linear-gradient(to bottom, transparent 31px, rgba(20, 21, 23, 0.045) 32px);
-  background-size: 100% 32px;
-}
-
 @media print {
   body {
-    background: #FFFFFF !important;
-    color: #141517 !important;
+    background: #ffffff !important;
   }
   .no-print {
     display: none !important;

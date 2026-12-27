@@ -92,29 +92,29 @@ export const TerminalLabView: React.FC<{ lab: TerminalLab; solved: boolean; onSo
   };
 
   return (
-    <section className="bg-white border border-[#D4D0C5] p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] pb-3 text-[11px] font-mono-tech uppercase">
-        <span className="tracking-[0.14em] text-[#C83E2B] font-semibold">Laboratório {lab.label}</span>
-        <span className="text-[#5C616B]">
+    <section className="panel p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-xs tabular-nums">
+        <span className="text-link font-semibold">Laboratório {lab.label}</span>
+        <span className="text-muted">
           {lab.minutes} min • no navegador • {done.length} de {total} (+{LAB_XP} pts)
-          {solved && <strong className="text-[#1D6F42] ml-2">CONCLUÍDO</strong>}
+          {solved && <strong className="text-ok ml-2">Concluído</strong>}
         </span>
       </div>
-      <h2 className="font-editorial text-2xl font-medium text-[#141517]">{lab.title}</h2>
-      <p className="text-sm text-[#2C2F36] leading-relaxed">
+      <h2 className="font-display text-2xl font-semibold text-ink">{lab.title}</h2>
+      <p className="text-sm text-body leading-relaxed">
         <FormattedText text={lab.goal} />
       </p>
 
-      <div className="bg-[#151618] border border-[#2B2D33] sm:sticky sm:top-20 z-10">
-        <div className="px-4 py-2 border-b border-[#25272C] flex items-center justify-between text-[11px] font-mono-tech text-[#B9BDC6]">
-          <span>web01 — terminal simulado</span>
+      <div className="bg-term border border-term-line rounded-xl overflow-hidden sm:sticky sm:top-20 z-10">
+        <div className="px-4 py-2 border-b border-term-line flex items-center justify-between text-xs font-code text-[#B9BDC6]">
+          <span>web01, terminal simulado</span>
           <button
             type="button"
             onClick={() => {
               setShell({ cwd: SHELL_HOME, root: lab.root });
               setEntries([]);
             }}
-            className="hover:text-white cursor-pointer uppercase"
+            className="hover:text-white cursor-pointer"
           >
             Reiniciar
           </button>
@@ -124,7 +124,7 @@ export const TerminalLabView: React.FC<{ lab: TerminalLab; solved: boolean; onSo
           role="log"
           aria-label="Saída do terminal"
           tabIndex={0}
-          className="h-64 overflow-auto p-4 text-xs font-mono-tech text-[#E6E4DF] leading-relaxed"
+          className="h-64 overflow-auto p-4 text-xs font-code text-[#E6E4DF] leading-relaxed"
           onClick={() => !window.getSelection()?.toString() && inputRef.current?.focus()}
         >
           <p className="text-[#B9BDC6]">Digite help para ver os comandos. Tab completa, setas repetem.</p>
@@ -139,7 +139,7 @@ export const TerminalLabView: React.FC<{ lab: TerminalLab; solved: boolean; onSo
           ))}
         </div>
         <form
-          className="flex items-center gap-2 px-4 py-2.5 border-t border-[#25272C] text-xs font-mono-tech"
+          className="flex items-center gap-2 px-4 py-2.5 border-t border-term-line text-xs font-code"
           onSubmit={(e) => {
             e.preventDefault();
             execute();
@@ -158,7 +158,7 @@ export const TerminalLabView: React.FC<{ lab: TerminalLab; solved: boolean; onSo
             spellCheck={false}
             className="flex-1 min-w-0 bg-transparent text-white text-base sm:text-xs outline-none"
           />
-          <button type="submit" className="text-[#B9BDC6] hover:text-white uppercase cursor-pointer">
+          <button type="submit" className="text-[#B9BDC6] hover:text-white cursor-pointer">
             Enviar
           </button>
         </form>
@@ -168,11 +168,11 @@ export const TerminalLabView: React.FC<{ lab: TerminalLab; solved: boolean; onSo
         {lab.challenges.map((c, i) => {
           const ok = done.includes(i);
           return (
-            <li key={c.title} className={`p-4 border space-y-3 ${ok ? 'border-[#1D6F42] bg-[#EFF8F2]' : 'border-[#E2DFD7] bg-[#FAF9F6]'}`}>
-              <div className="text-sm text-[#141517] leading-relaxed">
+            <li key={c.title} className={`rounded-lg p-4 border space-y-3 ${ok ? 'border-ok bg-ok-bg' : 'border-line bg-sunk'}`}>
+              <div className="text-sm text-ink leading-relaxed">
                 <strong className="flex items-center gap-2 text-[15px] mb-1">
                   {i + 1}. {c.title}
-                  {ok && <Check className="w-4 h-4 text-[#1D6F42]" aria-label="Resolvido" />}
+                  {ok && <Check className="w-4 h-4 text-ok" aria-label="Resolvido" />}
                 </strong>
                 <FormattedText text={c.prompt} />
               </div>
@@ -196,12 +196,12 @@ export const TerminalLabView: React.FC<{ lab: TerminalLab; solved: boolean; onSo
                       autoCapitalize="none"
                       autoComplete="off"
                       spellCheck={false}
-                      className="flex-1 min-w-40 bg-white border border-[#ABA69B] px-3 py-2 text-base sm:text-xs font-mono-tech text-[#141517]"
+                      className="flex-1 min-w-40 bg-surface border border-line-strong px-3 py-2 text-base sm:text-xs tabular-nums text-ink rounded-lg"
                     />
                   )}
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-[#141517] hover:bg-[#2A2C30] text-[#F7F6F2] text-xs font-mono-tech uppercase tracking-wider cursor-pointer"
+                    className="px-4 py-2 bg-strong hover:bg-strong-hover text-on-strong text-xs tabular-nums cursor-pointer"
                   >
                     {c.check ? 'Verificar arquivo' : 'Conferir'}
                   </button>
@@ -209,7 +209,7 @@ export const TerminalLabView: React.FC<{ lab: TerminalLab; solved: boolean; onSo
                     <button
                       type="button"
                       onClick={() => setHints((prev) => [...prev, i])}
-                      className="px-3 py-2 text-xs font-mono-tech uppercase text-[#52565E] hover:text-[#141517] cursor-pointer"
+                      className="px-3 py-2 text-xs tabular-nums text-soft hover:text-ink cursor-pointer"
                     >
                       Dica
                     </button>
@@ -217,12 +217,12 @@ export const TerminalLabView: React.FC<{ lab: TerminalLab; solved: boolean; onSo
                 </form>
               )}
               {wrong === i && !ok && (
-                <p role="status" className="text-sm text-[#C83E2B]">
+                <p role="status" className="text-sm text-bad">
                   Ainda não. Confira o resultado no terminal e tente de novo.
                 </p>
               )}
               {hints.includes(i) && !ok && (
-                <p className="text-sm text-[#2C2F36] leading-relaxed">
+                <p className="text-sm text-body leading-relaxed">
                   <strong>Dica: </strong>
                   <FormattedText text={c.hint} />
                 </p>
@@ -232,7 +232,7 @@ export const TerminalLabView: React.FC<{ lab: TerminalLab; solved: boolean; onSo
         })}
       </ol>
       {done.length === total && (
-        <p role="status" className="text-sm font-semibold text-[#1D6F42]">
+        <p role="status" className="text-sm font-semibold text-ok">
           Todos os desafios resolvidos. Laboratório concluído.
         </p>
       )}

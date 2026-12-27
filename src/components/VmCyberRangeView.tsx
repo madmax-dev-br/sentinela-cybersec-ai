@@ -79,7 +79,9 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
   }, [selectedVmId]);
 
   useEffect(() => {
-    termEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Rola só o terminal: scrollIntoView moveria a página inteira.
+    const screen = termEndRef.current?.parentElement;
+    screen?.scrollTo({ top: screen.scrollHeight });
   }, [lines]);
 
   const promptStr = `${vm.username}@${vm.hostname}:${vmState.cwd.replace(`/home/${vm.username}`, '~')}$`;
@@ -186,29 +188,26 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[#E2DFD7]">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-line">
         <div>
-          <div className="text-[11px] font-mono-tech uppercase tracking-[0.14em] text-[#C83E2B] font-medium">
-            Cyber Range • Sandbox Linux & AI Security
-          </div>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#141517] mt-1">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink mt-1">
             Máquina Virtual Interativa
           </h1>
-          <p className="text-sm text-[#52565E] mt-1">
+          <p className="text-sm text-soft mt-1">
             Audite APIs, servidores MCP, modelos Pickle e logs SIEM diretamente no terminal. Suporta pipes, grep, Tab e histórico.
           </p>
         </div>
 
         <button
           onClick={() => setShowDockerModal(true)}
-          className="self-start lg:self-auto px-4 py-2 bg-white hover:bg-[#EFECE6] border border-[#D4D0C5] text-[#141517] text-xs font-mono-tech inline-flex items-center gap-2 cursor-pointer"
+          className="self-start lg:self-auto px-4 py-2 bg-surface hover:bg-track border border-line-strong text-ink text-xs tabular-nums inline-flex items-center gap-2 cursor-pointer"
         >
-          <Box className="w-3.5 h-3.5" /> DOCKER REAL LOCAL (OPCIONAL)
+          <Box className="w-3.5 h-3.5" /> Docker no seu computador (opcional)
         </button>
       </div>
 
       {/* Horizontal Machine Selector */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#E2DFD7] bg-white divide-y sm:divide-y-0 sm:divide-x divide-[#E2DFD7]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-line bg-surface divide-y sm:divide-y-0 sm:divide-x divide-line rounded-lg overflow-hidden">
         {vmEnvironments.map((env) => {
           const solved = env.objectives.filter((o) => capturedFlags.includes(o.flag)).length;
           const active = env.id === selectedVmId;
@@ -217,22 +216,22 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
               key={env.id}
               onClick={() => setSelectedVmId(env.id)}
               className={`text-left p-4 transition-colors cursor-pointer relative ${
-                active ? 'bg-[#FAF9F6]' : 'hover:bg-[#FAF9F6]/60'
+                active ? 'bg-sunk' : 'hover:bg-sunk/60'
               }`}
             >
-              {active && <span className="absolute top-0 inset-x-0 h-[2px] bg-[#C83E2B]" />}
-              <div className="flex items-center justify-between text-[11px] font-mono-tech">
-                <span className={active ? 'text-[#C83E2B] font-semibold' : 'text-[#5C616B]'}>
+              {active && <span className="absolute top-0 inset-x-0 h-[3px] bg-beacon" />}
+              <div className="flex items-center justify-between text-xs tabular-nums">
+                <span className={active ? 'text-link font-semibold' : 'text-muted'}>
                   {env.code}
                 </span>
-                <span className="text-[#52565E]">
-                  {solved}/{env.objectives.length} FLAGS
+                <span className="text-soft">
+                  {solved}/{env.objectives.length} resolvidos
                 </span>
               </div>
-              <div className="text-sm font-semibold text-[#141517] mt-1.5 leading-snug">
+              <div className="text-sm font-semibold text-ink mt-1.5 leading-snug">
                 {env.name}
               </div>
-              <div className="text-[11px] text-[#5C616B] mt-1">
+              <div className="text-xs text-muted mt-1">
                 {env.focus} • {env.difficulty}
               </div>
             </button>
@@ -243,10 +242,10 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
       {/* Flag notification */}
       {flagFeedback && (
         <div
-          className={`px-4 py-3 border text-xs font-mono-tech flex items-center justify-between ${
+          className={`rounded-lg px-4 py-3 border text-xs tabular-nums flex items-center justify-between ${
             flagFeedback.ok
-              ? 'bg-[#EFF8F2] border-[#1D6F42] text-[#141517]'
-              : 'bg-[#FDF2F0] border-[#C83E2B] text-[#141517]'
+              ? 'bg-ok-bg border-ok text-ink'
+              : 'bg-bad-bg border-bad text-ink'
           }`}
         >
           <span>{flagFeedback.msg}</span>
@@ -259,10 +258,10 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
       {/* Main Split: Matte Graphite Terminal + Editorial Specification Sheet */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Authentic Dark Terminal */}
-        <div className="xl:col-span-7 bg-[#151618] border border-[#282A2F] flex flex-col">
+        <div className="xl:col-span-7 bg-term border border-term-line rounded-xl overflow-hidden flex flex-col">
           {/* Terminal Bar */}
-          <div className="px-4 py-2.5 bg-[#1B1D21] border-b border-[#282A2F] flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-3 font-mono-tech text-xs">
+          <div className="px-4 py-2.5 bg-term-raised border-b border-term-line flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3 tabular-nums text-xs">
               <span className="w-2 h-2 rounded-full bg-[#56B881]" />
               <span className="text-[#EAE8E3] font-medium">
                 {vm.username}@{vm.hostname}
@@ -272,13 +271,13 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => runCommand('help')}
-                className="text-[11px] font-mono-tech px-2.5 py-1 bg-[#23252A] hover:bg-[#2E3138] text-[#DEDCD6] cursor-pointer"
+                className="text-xs font-code px-2.5 py-1 bg-term-raised hover:bg-term-hover text-[#DEDCD6] cursor-pointer"
               >
                 help
               </button>
               <button
                 onClick={() => bootVm(vm)}
-                className="text-[11px] font-mono-tech px-2.5 py-1 bg-[#23252A] hover:bg-[#2E3138] text-[#DEDCD6] inline-flex items-center gap-1 cursor-pointer"
+                className="text-xs font-code px-2.5 py-1 bg-term-raised hover:bg-term-hover text-[#DEDCD6] inline-flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" /> reset
               </button>
@@ -286,8 +285,8 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
           </div>
 
           {/* Quick Command Strip */}
-          <div className="px-4 py-2 bg-[#111214] border-b border-[#24262B] flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-mono-tech uppercase text-[#9EA3AD] mr-1">Atalhos:</span>
+          <div className="px-4 py-2 bg-term-deep border-b border-term-line flex flex-wrap items-center gap-1.5 rounded-lg">
+            <span className="text-xs font-code uppercase text-[#9EA3AD] mr-1">Atalhos:</span>
             {vm.quickCommands.map((qc) => (
               <button
                 key={qc.cmd}
@@ -295,7 +294,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
                   runCommand(qc.cmd);
                   inputRef.current?.focus();
                 }}
-                className="text-[11px] font-mono-tech px-2 py-0.5 bg-[#1D1F23] hover:bg-[#292C33] text-[#C5C8CE] border border-[#2C2F36] cursor-pointer"
+                className="text-xs font-code px-2 py-0.5 bg-term-raised hover:bg-term-hover text-[#C5C8CE] border border-term-line cursor-pointer rounded-lg"
                 title={qc.cmd}
               >
                 {qc.label}
@@ -306,7 +305,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
           {/* Output + Live Prompt */}
           <div
             onClick={() => inputRef.current?.focus()}
-            className="p-4 font-mono-tech text-xs sm:text-[13px] leading-relaxed h-[470px] overflow-y-auto dark-scroll cursor-text space-y-0.5"
+            className="p-4 tabular-nums text-xs sm:text-[13px] leading-relaxed h-[470px] overflow-y-auto dark-scroll cursor-text space-y-0.5"
           >
             {lines.map((line) => (
               <div key={line.id} className="whitespace-pre-wrap break-words">
@@ -339,87 +338,87 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
         </div>
 
         {/* Paper Specification Sheet: Missions & Topology */}
-        <div className="xl:col-span-5 bg-white border border-[#E2DFD7] flex flex-col">
-          <div className="px-5 pt-4 border-b border-[#E2DFD7] flex items-center justify-between">
+        <div className="xl:col-span-5 bg-surface border border-line flex flex-col rounded-lg">
+          <div className="px-5 pt-4 border-b border-line flex items-center justify-between">
             <div className="flex gap-5">
               <button
                 onClick={() => setSideTab('missions')}
-                className={`pb-3 text-xs font-mono-tech uppercase tracking-wider border-b-2 cursor-pointer ${
+                className={`pb-3 text-xs tabular-nums border-b-2 cursor-pointer ${
                   sideTab === 'missions'
-                    ? 'border-[#141517] text-[#141517] font-semibold'
-                    : 'border-transparent text-[#5C616B] hover:text-[#141517]'
+                    ? 'border-strong text-ink font-semibold'
+                    : 'border-transparent text-muted hover:text-ink'
                 }`}
               >
                 Missões ({vmSolvedCount}/{vm.objectives.length})
               </button>
               <button
                 onClick={() => setSideTab('network')}
-                className={`pb-3 text-xs font-mono-tech uppercase tracking-wider border-b-2 cursor-pointer ${
+                className={`pb-3 text-xs tabular-nums border-b-2 cursor-pointer ${
                   sideTab === 'network'
-                    ? 'border-[#141517] text-[#141517] font-semibold'
-                    : 'border-transparent text-[#5C616B] hover:text-[#141517]'
+                    ? 'border-strong text-ink font-semibold'
+                    : 'border-transparent text-muted hover:text-ink'
                 }`}
               >
                 Topologia ({vm.hosts.length})
               </button>
             </div>
-            <span className="text-[11px] font-mono-tech text-[#5C616B] pb-3">{vm.code}</span>
+            <span className="text-xs tabular-nums text-muted pb-3">{vm.code}</span>
           </div>
 
           {sideTab === 'missions' ? (
             <div className="p-5 space-y-4">
-              <p className="text-xs text-[#3F434B] leading-relaxed bg-[#FAF9F6] p-3.5 border border-[#EFECE6]">
-                <strong className="text-[#141517] block font-mono-tech text-[11px] uppercase mb-1">
+              <p className="text-xs text-body leading-relaxed bg-sunk p-3.5 border border-line rounded-lg">
+                <strong className="text-ink block tabular-nums text-xs mb-1">
                   Briefing
                 </strong>
                 {vm.briefing}
               </p>
 
-              <div className="divide-y divide-[#EFECE6] max-h-[340px] overflow-y-auto pr-1">
+              <div className="divide-y divide-line max-h-[340px] overflow-y-auto pr-1">
                 {vm.objectives.map((obj) => {
                   const done = capturedFlags.includes(obj.flag);
                   return (
                     <div key={obj.id} className="py-3.5 first:pt-1 space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
-                        <div className="text-xs font-semibold text-[#141517] flex items-start gap-2">
+                        <div className="text-xs font-semibold text-ink flex items-start gap-2">
                           <span
-                            className={`mt-0.5 w-4 h-4 border flex items-center justify-center shrink-0 ${
+                            className={`rounded mt-0.5 w-4 h-4 border flex items-center justify-center shrink-0 ${
                               done
-                                ? 'bg-[#1D6F42] border-[#1D6F42] text-white'
-                                : 'border-[#C9C5BA] bg-white'
+                                ? 'bg-ok-fill border-ok text-white'
+                                : 'border-line-strong bg-surface'
                             }`}
                           >
                             {done && <Check className="w-3 h-3" />}
                           </span>
                           <span><FormattedText text={obj.title} /></span>
                         </div>
-                        <span className="text-[10px] font-mono-tech text-[#5C616B] shrink-0">
+                        <span className="text-xs tabular-nums text-muted shrink-0">
                           +{obj.xp} PTS
                         </span>
                       </div>
-                      <p className="text-xs text-[#52565E] pl-6 leading-relaxed"><FormattedText text={obj.description} /></p>
-                      <div className="flex items-center gap-3 pl-6 pt-1 text-[11px] font-mono-tech">
+                      <p className="text-xs text-soft pl-6 leading-relaxed"><FormattedText text={obj.description} /></p>
+                      <div className="flex items-center gap-3 pl-6 pt-1 text-xs tabular-nums">
                         <button
                           onClick={() => setOpenHintId(openHintId === obj.id ? null : obj.id)}
-                          className="text-[#52565E] hover:text-[#141517] underline underline-offset-2 cursor-pointer"
+                          className="text-soft hover:text-ink underline underline-offset-2 cursor-pointer"
                         >
                           {openHintId === obj.id ? 'Ocultar dica' : 'Dica'}
                         </button>
                         <button
                           onClick={() => setOpenWalkId(openWalkId === obj.id ? null : obj.id)}
-                          className="text-[#C83E2B] hover:underline underline-offset-2 cursor-pointer"
+                          className="text-link hover:underline underline-offset-2 cursor-pointer"
                         >
                           {openWalkId === obj.id ? 'Ocultar solução' : 'Passo a passo'}
                         </button>
                       </div>
 
                       {openHintId === obj.id && (
-                        <div className="ml-6 p-2.5 bg-[#FAF9F6] border-l-2 border-[#141517] text-[11px] text-[#2C2F36]">
+                        <div className="ml-6 p-2.5 bg-sunk border-l-2 border-strong text-xs text-body rounded-lg">
                           <FormattedText text={obj.hint} />
                         </div>
                       )}
                       {openWalkId === obj.id && (
-                        <div className="ml-6 p-2.5 bg-[#FDF2F0] border-l-2 border-[#C83E2B] text-[11px] text-[#2C2F36]">
+                        <div className="ml-6 p-2.5 bg-bad-bg border-l-2 border-bad text-xs text-body">
                           <FormattedText text={obj.walkthrough} />
                         </div>
                       )}
@@ -429,9 +428,9 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
               </div>
 
               {/* Manual Flag Submit */}
-              <div className="pt-3 border-t border-[#E2DFD7] space-y-2">
-                <div className="text-[11px] font-mono-tech text-[#5C616B]">
-                  VALIDAÇÃO MANUAL (CAPTURA AUTOMÁTICA ATIVA NO TERMINAL)
+              <div className="pt-3 border-t border-line space-y-2">
+                <div className="text-xs tabular-nums text-muted">
+                  Validação manual (o terminal também captura sozinho)
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -439,13 +438,13 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
                     onChange={(e) => setManualFlag(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && submitManualFlag()}
                     placeholder="FLAG{...}"
-                    className="flex-1 bg-[#FAF9F6] border border-[#D4D0C5] px-3 py-2 text-xs font-mono-tech text-[#141517] focus:outline-none focus:border-[#141517]"
+                    className="flex-1 bg-sunk border border-line-strong px-3 py-2 text-xs tabular-nums text-ink focus:outline-none focus:border-strong rounded-lg"
                   />
                   <button
                     onClick={submitManualFlag}
-                    className="px-4 py-2 bg-[#141517] hover:bg-[#2A2C30] text-[#F7F6F2] text-xs font-mono-tech cursor-pointer"
+                    className="px-4 py-2 bg-strong hover:bg-strong-hover text-on-strong text-xs tabular-nums cursor-pointer"
                   >
-                    VALIDAR
+                    Validar
                   </button>
                 </div>
               </div>
@@ -453,26 +452,26 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
           ) : (
             <div className="p-5 space-y-4">
               {vm.hosts.map((host) => (
-                <div key={host.ip} className="border border-[#E2DFD7] p-4 space-y-2.5">
+                <div key={host.ip} className="border border-line p-4 space-y-2.5 rounded-lg">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-tech text-xs font-semibold text-[#141517]">
+                    <span className="tabular-nums text-xs font-semibold text-ink">
                       {host.hostname}
                     </span>
-                    <span className="font-mono-tech text-xs text-[#C83E2B]">{host.ip}</span>
+                    <span className="tabular-nums text-xs text-link">{host.ip}</span>
                   </div>
-                  <div className="text-xs text-[#52565E]">
+                  <div className="text-xs text-soft">
                     {host.role} — {host.os}
                   </div>
-                  <div className="divide-y divide-[#EFECE6] border-t border-[#EFECE6] pt-1">
+                  <div className="divide-y divide-line border-t border-line pt-1">
                     {host.ports.map((p) => (
                       <div
                         key={p.port}
-                        className="flex items-center justify-between text-xs font-mono-tech py-1.5"
+                        className="flex items-center justify-between text-xs tabular-nums py-1.5"
                       >
-                        <span className="text-[#141517]">:{p.port} ({p.service})</span>
-                        <span className="text-[#52565E]">{p.version}</span>
-                        <span className={p.status === 'open' ? 'text-[#1D6F42]' : 'text-[#B45309]'}>
-                          {p.status.toUpperCase()}
+                        <span className="text-ink">:{p.port} ({p.service})</span>
+                        <span className="text-soft">{p.version}</span>
+                        <span className={p.status === 'open' ? 'text-ok' : 'text-warn'}>
+                          {p.status}
                         </span>
                       </div>
                     ))}
@@ -486,21 +485,21 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
 
       {/* Docker Real Local Modal */}
       {showDockerModal && (
-        <div className="fixed inset-0 z-50 bg-[#141517]/60 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <div className="bg-white border border-[#D4D0C5] max-w-xl w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#EFECE6] pb-3">
-              <h3 className="font-editorial text-xl font-medium text-[#141517]">
+        <div className="fixed inset-0 z-50 bg-[#070D1C]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-surface border border-line-strong max-w-xl w-full p-6 space-y-4 shadow-xl rounded-lg">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h3 className="font-display text-xl font-medium text-ink">
                 Executar Laboratório Real via Docker Local
               </h3>
-              <button onClick={() => setShowDockerModal(false)} className="text-[#5C616B] hover:text-[#141517] cursor-pointer">
+              <button onClick={() => setShowDockerModal(false)} className="text-muted hover:text-ink cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-sm text-[#3F434B] leading-relaxed">
-              O diretório <code className="text-[#141517] bg-[#F7F6F2] px-1">docker-lab/</code> sobe um container Linux não-root, isolado em rede interna e exposto apenas em <code className="text-[#141517] bg-[#F7F6F2] px-1">127.0.0.1:8888</code>.
+            <p className="text-sm text-body leading-relaxed">
+              O diretório <code className="text-ink bg-page px-1">docker-lab/</code> sobe um container Linux não-root, isolado em rede interna e exposto apenas em <code className="text-ink bg-page px-1">127.0.0.1:8888</code>.
             </p>
             <div className="relative">
-              <pre className="p-4 bg-[#151618] text-[#DEDCD6] font-mono-tech text-xs overflow-x-auto leading-relaxed">
+              <pre className="p-4 bg-term text-[#DEDCD6] font-code text-xs overflow-x-auto leading-relaxed rounded-lg">
 {`cd docker-lab
 docker compose up --build -d
 
@@ -517,7 +516,7 @@ curl -s "http://127.0.0.1:8888/rag/search?secure=true" -H "X-User-Role: public" 
                   setCopiedDocker(true);
                   setTimeout(() => setCopiedDocker(false), 1800);
                 }}
-                className="absolute top-2.5 right-2.5 px-2.5 py-1 bg-[#25272C] text-[#EAE8E3] text-[11px] font-mono-tech inline-flex items-center gap-1 cursor-pointer"
+                className="absolute top-2.5 right-2.5 px-2.5 py-1 bg-term-raised text-[#EAE8E3] text-xs font-code inline-flex items-center gap-1 cursor-pointer"
               >
                 {copiedDocker ? <Check className="w-3 h-3 text-[#56B881]" /> : <Copy className="w-3 h-3" />}
                 {copiedDocker ? 'Copiado' : 'Copiar'}
@@ -526,9 +525,9 @@ curl -s "http://127.0.0.1:8888/rag/search?secure=true" -H "X-User-Role: public" 
             <div className="flex justify-end">
               <button
                 onClick={() => setShowDockerModal(false)}
-                className="px-4 py-2 bg-[#141517] text-[#F7F6F2] text-xs font-mono-tech cursor-pointer"
+                className="px-4 py-2 bg-strong text-on-strong text-xs tabular-nums cursor-pointer"
               >
-                FECHAR
+                Fechar
               </button>
             </div>
           </div>
