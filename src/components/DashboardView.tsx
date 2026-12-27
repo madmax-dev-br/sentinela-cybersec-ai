@@ -49,6 +49,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
     { label: 'Resposta a Incidentes & Forense', pct: calcDomainPct(['mod-22']) },
     { label: 'Malware, Ransomware & Continuidade', pct: calcDomainPct(['mod-23']) },
     { label: 'Inteligência de Ameaças & OSINT', pct: calcDomainPct(['mod-24']) },
+    { label: 'Metodologia de Pentest', pct: calcDomainPct(['mod-25']) },
     {
       label: 'AppSec, APIs & Cloud',
       pct: calcDomainPct(

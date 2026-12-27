@@ -8,6 +8,7 @@ import { socModule } from './curriculumSoc';
 import { incidentModule } from './curriculumIncident';
 import { malwareModule } from './curriculumMalware';
 import { intelModule } from './curriculumIntel';
+import { pentestModule } from './curriculumPentest';
 import { ethicsModule } from './curriculumEthics';
 import { systemsModule } from './curriculumSystems';
 import { networkModule } from './curriculumNetworks';
@@ -33,6 +34,7 @@ export const courseModules: CourseModule[] = [
   incidentModule,
   malwareModule,
   intelModule,
+  pentestModule,
 ];
 
 export const allLessons: (Lesson & { moduleId: string; moduleNumber: string; moduleTitle: string })[] =
