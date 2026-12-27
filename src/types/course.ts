@@ -1,3 +1,5 @@
+import type { ShellNode } from '../utils/miniShell';
+
 export type NavSection =
   | 'dashboard'
   | 'curriculum'
@@ -108,6 +110,18 @@ export interface BrowserLab {
   items: { title: string; prompt: string; options: string[]; correctIndex: number; explanation: string }[];
 }
 
+/** Desafios em um terminal simulado. Cada um se resolve por resposta digitada ou pelo estado dos arquivos. */
+export interface TerminalLab {
+  /** Também é a chave de conclusão em `solvedPlaygrounds`. */
+  id: string;
+  label: string;
+  title: string;
+  minutes: number;
+  goal: string;
+  root: ShellNode;
+  challenges: { title: string; prompt: string; hint: string; answer?: string; check?: (root: ShellNode) => boolean }[];
+}
+
 export interface LessonSource {
   title: string;
   url: string;
@@ -130,6 +144,7 @@ export interface Lesson {
   commonErrors?: { error: string; consequence: string; detection: string }[];
   lab?: LessonLab;
   browserLab?: BrowserLab;
+  terminalLab?: TerminalLab;
   /** Data da última revisão técnica (AAAA-MM-DD). */
   reviewedAt?: string;
   sources: LessonSource[];

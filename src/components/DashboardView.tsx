@@ -25,17 +25,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
   const nextLesson =
     allLessons.find((l) => !progress.completedLessons.includes(l.id)) || allLessons[0];
 
-  const calcDomainPct = (modIds: string[], bonus = 0) => {
+  // Com bônus (flags e desafios), as aulas valem 75%; sem bônus, valem 100%.
+  const calcDomainPct = (modIds: string[], bonus?: number) => {
     const ls = allLessons.filter((l) => modIds.includes(l.moduleId));
     const done = ls.filter((l) => progress.completedLessons.includes(l.id)).length;
-    const base = ls.length ? (done / ls.length) * 75 : 0;
-    return Math.min(100, Math.round(base + bonus * 12));
+    const base = ls.length ? (done / ls.length) * (bonus === undefined ? 100 : 75) : 0;
+    return Math.min(100, Math.round(base + (bonus ?? 0) * 12));
   };
 
   const domains = [
     { label: 'Ética, Autorização & Lei', pct: calcDomainPct(['mod-12']) },
+    { label: 'Linux, Windows & Terminal', pct: calcDomainPct(['mod-13']) },
     { label: 'Zero Trust, Redes & PQC', pct: calcDomainPct(['mod-01', 'mod-02']) },
-    { label: 'Identidade & Active Directory', pct: Math.round((calcDomainPct(['mod-11']) / 75) * 100) },
+    { label: 'Identidade & Active Directory', pct: calcDomainPct(['mod-11']) },
     {
       label: 'AppSec, APIs & Cloud',
       pct: calcDomainPct(

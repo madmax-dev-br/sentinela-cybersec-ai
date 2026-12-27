@@ -18,6 +18,7 @@ import {
 } from '../data/curriculum';
 import { NavSection, UserProgress } from '../types/course';
 import { FormattedText } from './FormattedText';
+import { TerminalLabView } from './TerminalLabView';
 import { BrowserLabView, CommonErrors, LabGuide, LessonQuiz, SequenceDiagramView, WorkedExampleView } from './LessonBlocks';
 import { shuffleIndices } from '../utils/quiz';
 
@@ -377,6 +378,14 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
         </section>
 
         {lesson.lab && <LabGuide lab={lesson.lab} />}
+        {lesson.terminalLab && (
+          <TerminalLabView
+            key={lesson.terminalLab.id}
+            lab={lesson.terminalLab}
+            solved={progress.solvedPlaygrounds.includes(lesson.terminalLab.id)}
+            onSolve={onSolveLab}
+          />
+        )}
         {lesson.browserLab && (
           <BrowserLabView
             key={lesson.browserLab.id}

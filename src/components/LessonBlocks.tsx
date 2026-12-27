@@ -243,7 +243,7 @@ export const BrowserLabView: React.FC<{ lab: BrowserLab; solved: boolean; onSolv
       {lab.items.map((it, qi) => {
         const right = answers[qi] === it.correctIndex;
         return (
-          <fieldset key={it.title} className="space-y-2.5 pt-5 border-t border-[#EFECE6]" disabled={submitted}>
+          <fieldset key={it.title} className="min-w-0 space-y-2.5 pt-5 border-t border-[#EFECE6]" disabled={submitted}>
             <legend className="sr-only">{it.title}</legend>
             <p className="text-sm text-[#141517] leading-relaxed">
               <strong className="block text-[15px] mb-1">
@@ -368,7 +368,7 @@ export const LessonQuiz: React.FC<{ questions: LessonCheck[]; solved: boolean; o
       </div>
 
       {questions.map((q, qi) => (
-        <fieldset key={q.question} className="space-y-2.5" disabled={submitted}>
+        <fieldset key={q.question} className="min-w-0 space-y-2.5" disabled={submitted}>
           <legend className="text-[15px] font-semibold text-[#141517] leading-snug mb-2.5">
             {qi + 1}. <FormattedText text={q.question} />
           </legend>
