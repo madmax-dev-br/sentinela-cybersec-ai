@@ -15,6 +15,8 @@ import { CheatsheetView } from './components/CheatsheetView';
 export function App() {
   const [section, setSection] = useState<NavSection>('dashboard');
   const [navPayload, setNavPayload] = useState<string | undefined>(undefined);
+  // Muda a cada navegação: clicar em "Currículo" com uma aula aberta volta para a lista.
+  const [navCount, setNavCount] = useState(0);
   const [progress, setProgress] = useState<UserProgress>(() => getInitialProgress());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -37,6 +39,7 @@ export function App() {
   const handleNavigate = (target: NavSection, payload?: string) => {
     setSection(target);
     setNavPayload(payload);
+    setNavCount((n) => n + 1);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
@@ -263,6 +266,7 @@ export function App() {
         )}
         {section === 'curriculum' && (
           <CurriculumView
+            key={navCount}
             initialLessonId={navPayload}
             progress={progress}
             onCompleteLesson={handleCompleteLesson}

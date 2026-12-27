@@ -5,6 +5,8 @@ import { totalCourseDurationMin, formatDuration } from '../data/curriculum';
 import { shuffleIndices } from '../utils/quiz';
 import { FormattedText } from './FormattedText';
 
+const EXAM_MINUTES = 35;
+
 interface ExamAndCertViewProps {
   bestScore: number | null;
   studentName: string;
@@ -22,7 +24,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [optionOrders, setOptionOrders] = useState<Record<string, number[]>>({});
-  const [secondsLeft, setSecondsLeft] = useState(25 * 60);
+  const [secondsLeft, setSecondsLeft] = useState(EXAM_MINUTES * 60);
   const answersRef = useRef<Record<string, number>>({});
 
   useEffect(() => {
@@ -62,7 +64,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
     setAnswers({});
     answersRef.current = {};
     setCurrentIdx(0);
-    setSecondsLeft(25 * 60);
+    setSecondsLeft(EXAM_MINUTES * 60);
     setPhase('running');
   };
 
@@ -128,7 +130,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
               completou com aprovação o programa integral de <strong>Cibersegurança Moderna & Segurança de IA</strong>{' '}
               (carga horária de <strong>{formatDuration(totalCourseDurationMin)}</strong> / {totalCourseDurationMin} minutos),
               abrangendo Zero Trust, Criptografia Pós-Quântica (NIST PQC), AppSec/APIs, Cloud/Kubernetes, OWASP LLM Top 10 (2026),
-              Prompt Injection, Segurança de RAG, Agentes Autônomos & Protocolo MCP, MLOps Supply Chain e Resposta a Incidentes SOC.
+              Prompt Injection, Segurança de RAG, Agentes Autônomos & Protocolo MCP, MLOps Supply Chain, Resposta a Incidentes SOC, Identidade e Active Directory.
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto pt-4 border-t border-[#E2DFD7] text-xs font-mono-tech">
               <div>
@@ -168,8 +170,8 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
               Exame de Certificação em Cibersegurança & IA
             </h1>
             <p className="text-sm text-[#52565E] mt-2 leading-relaxed">
-              20 questões baseadas em incidentes e decisões reais de engenharia (AppSec, PQC, Cloud, OWASP LLM 2026,
-              EchoLeak, MCP, Pickle/Safetensors e SOC). Nota mínima de aprovação: <strong className="text-[#141517]">75%</strong>.
+              {examQuestions.length} questões baseadas em incidentes e decisões reais de engenharia (AppSec, PQC, Cloud, OWASP LLM 2026,
+              EchoLeak, MCP, Pickle/Safetensors, SOC, identidade e Active Directory). Nota mínima de aprovação: <strong className="text-[#141517]">75%</strong>.
             </p>
           </div>
 
@@ -179,7 +181,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
               <div className="text-[11px] font-mono-tech text-[#5C616B] mt-0.5">QUESTÕES</div>
             </div>
             <div className="p-4">
-              <div className="text-xl font-mono-tech font-semibold text-[#141517]">25 min</div>
+              <div className="text-xl font-mono-tech font-semibold text-[#141517]">{EXAM_MINUTES} min</div>
               <div className="text-[11px] font-mono-tech text-[#5C616B] mt-0.5">TEMPO</div>
             </div>
             <div className="p-4">
@@ -366,7 +368,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
             <div key={q.id} className="p-5 bg-white border border-[#E2DFD7] space-y-2">
               <div className="flex items-start justify-between gap-3">
                 <div className="text-sm font-semibold text-[#141517]">
-                  {idx + 1}. {q.question}
+                  {idx + 1}. <FormattedText text={q.question} />
                 </div>
                 {ok ? (
                   <Check className="w-4 h-4 text-[#1D6F42] shrink-0" />
@@ -377,12 +379,12 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
               <div className="text-xs text-[#52565E]">
                 Sua resposta:{' '}
                 <strong className={ok ? 'text-[#1D6F42]' : 'text-[#C83E2B]'}>
-                  {userAns !== undefined ? q.options[userAns] : '(em branco)'}
+                  <FormattedText text={userAns !== undefined ? q.options[userAns] : '(em branco)'} />
                 </strong>
               </div>
               {!ok && (
                 <div className="text-xs text-[#1D6F42]">
-                  Correta: <strong>{q.options[q.correctIndex]}</strong>
+                  Correta: <strong><FormattedText text={q.options[q.correctIndex]} /></strong>
                 </div>
               )}
               <p className="text-xs text-[#3F434B] bg-[#FAF9F6] p-3 border border-[#EFECE6] leading-relaxed">
