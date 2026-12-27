@@ -5,7 +5,7 @@ import { totalCourseDurationMin, formatDuration } from '../data/curriculum';
 import { shuffleIndices } from '../utils/quiz';
 import { FormattedText } from './FormattedText';
 
-const EXAM_MINUTES = 45;
+const EXAM_MINUTES = 80;
 
 interface ExamAndCertViewProps {
   bestScore: number | null;
@@ -170,8 +170,8 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
               Exame de Certificação em Cibersegurança & IA
             </h1>
             <p className="text-sm text-[#52565E] mt-2 leading-relaxed">
-              {examQuestions.length} questões baseadas em incidentes e decisões reais de engenharia (AppSec, PQC, Cloud, OWASP LLM 2026,
-              EchoLeak, MCP, Pickle/Safetensors, SOC, identidade e Active Directory, Linux e Windows, ética e lei). Nota mínima de aprovação: <strong className="text-[#141517]">75%</strong>.
+              {examQuestions.length} questões sobre todos os módulos do curso, com cenários e decisões do dia a dia: redes, sistemas,
+              criptografia, risco, defesa, resposta a incidentes, pentest, nuvem, sistemas industriais, segurança de IA, ética, lei e governança. Nota mínima de aprovação: <strong className="text-[#141517]">75%</strong>.
             </p>
           </div>
 
