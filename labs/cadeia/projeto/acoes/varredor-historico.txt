@@ -1,0 +1,12 @@
+Histórico da ação terceiros/varredor (cópia do registro de mudanças)
+
+2026-06-11  commit 5d1c0b7e94a2f36d8be1470c95aa62ef0d83b719
+            etiqueta v1.9.0. Revisado por Bia (MUD-207).
+            Nota de 2026-09-30: esta versão grava as variáveis do job no log. Não usar.
+
+2026-10-02  commit c84e2f1a6b90d7355ea1f04b28cd9973e610fa42
+            etiquetas v2 e v2.0.0. Revisado por Bia (MUD-231).
+
+2026-11-21  commit e07b93d5418cfa2260d9be7714a35f8c02d6917e
+            etiquetas v2 e v2.0.0 MOVIDAS para este commit. Autor fora da lista de
+            mantenedores. O commit não pertence a nenhum ramo do projeto. Sem revisão.

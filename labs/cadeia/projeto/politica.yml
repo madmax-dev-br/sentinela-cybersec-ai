@@ -1,0 +1,7 @@
+# O que o cluster exige antes de aceitar uma imagem.
+# Nos campos de texto, "*" vale por qualquer sequência de caracteres.
+assinatura: opcional     # opcional ou obrigatoria
+sbom: opcional           # opcional ou obrigatorio
+construtor: "*"          # quem construiu
+origem: "*"              # de qual repositório
+ramo: "*"                # de qual ramo

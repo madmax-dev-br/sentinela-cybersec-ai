@@ -1,0 +1,15 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notas
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: notas}
+  template:
+    metadata:
+      labels: {app: notas}
+    spec:
+      containers:
+        - name: notas
+          image: registro.example/loja-aurora/notas:latest

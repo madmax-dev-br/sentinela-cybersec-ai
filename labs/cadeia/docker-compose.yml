@@ -1,0 +1,28 @@
+name: sentinela-cadeia
+services:
+  # Faz o papel da fábrica: roda o pipeline, assina e confere. Não acessa o Docker nem a rede.
+  fabrica:
+    build: .
+    container_name: sentinela-fabrica
+    init: true
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /chaves:mode=0700,uid=10001,gid=10001
+      - /saida:mode=0755,uid=10001,gid=10001
+      - /tmp:mode=1777
+    volumes:
+      - ./projeto:/projeto:ro
+      - ./entrega:/entrega:ro
+    healthcheck:
+      test: ["CMD", "test", "-f", "/chaves/pronto"]
+      interval: 1s
+      retries: 30
+
+  # A aplicação que você vai corrigir. Só é construída; nenhum container dela é iniciado.
+  notas:
+    build: ./projeto
+    network_mode: none
+    scale: 0

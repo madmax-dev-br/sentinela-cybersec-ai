@@ -1,0 +1,11 @@
+Cópia do depósito interno de pacotes da Loja Aurora (tudo fictício).
+
+Cada pacote pode vir com um atestado de procedência, assinado pelo construtor
+que o depósito reconhece. O atestado diz de onde o pacote afirma ter vindo.
+
+Repositórios oficiais, segundo a documentação de cada projeto:
+  moeda     https://git.example/contas-abertas/moeda
+  recibo    https://git.example/contas-abertas/recibo
+  etiqueta  https://git.example/grafica-livre/etiqueta
+
+Os três projetos publicam somente pelo próprio construtor, desde 2025.

@@ -1,0 +1,5 @@
+assinatura: obrigatoria
+sbom: obrigatorio
+construtor: "https://fabrica.loja-aurora.example/pipelines/publicar"
+origem: "https://git.example/loja-aurora/notas"
+ramo: "refs/heads/main"

@@ -1,0 +1,13 @@
+# Pipeline fictício, com a mesma forma de um workflow do GitHub Actions.
+name: publicar
+on: [push, pull_request_target]
+permissions: write-all
+jobs:
+  publicar:
+    env:
+      DEPOSITO_ARQUIVO: deposito.token
+    steps:
+      - name: Procurar falhas conhecidas
+        uses: terceiros/varredor@v2
+      - name: Construir a imagem
+        run: docker compose build notas

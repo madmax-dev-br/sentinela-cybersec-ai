@@ -1,0 +1,16 @@
+name: publicar
+on: [push]
+permissions:
+  contents: read
+  id-token: write        # para pedir uma credencial curta; não altera o repositório
+jobs:
+  publicar:
+    steps:
+      - name: Procurar falhas conhecidas
+        uses: terceiros/varredor@c84e2f1a6b90d7355ea1f04b28cd9973e610fa42   # v2.0.0, revisada em MUD-231
+      - name: Construir a imagem
+        run: docker compose build notas
+      - name: Listar os componentes
+        run: fabrica sbom
+      - name: Assinar a procedência e o SBOM
+        run: fabrica assinar
