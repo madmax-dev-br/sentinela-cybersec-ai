@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Download, Copy, Check, Search } from 'lucide-react';
 import { productionChecklist, commandCheatSheet } from '../data/examAndChecklistData';
+import { FormattedText } from './FormattedText';
 
 interface CheatsheetViewProps {
   checkedItems: string[];
@@ -125,10 +126,10 @@ export const CheatsheetView: React.FC<CheatsheetViewProps> = ({
                           <div className="flex flex-wrap items-center gap-2">
                             <span
                               className={`text-sm font-semibold ${
-                                checked ? 'text-[#7C818B] line-through' : 'text-[#141517]'
+                                checked ? 'text-[#5C616B] line-through' : 'text-[#141517]'
                               }`}
                             >
-                              {item.title}
+                              <FormattedText text={item.title} />
                             </span>
                             <span
                               className={`text-[10px] font-mono-tech px-1.5 py-0.5 border ${
@@ -142,7 +143,7 @@ export const CheatsheetView: React.FC<CheatsheetViewProps> = ({
                               {item.severity.toUpperCase()}
                             </span>
                           </div>
-                          <p className="text-xs text-[#52565E] mt-1 leading-relaxed">{item.detail}</p>
+                          <p className="text-xs text-[#52565E] mt-1 leading-relaxed"><FormattedText text={item.detail} /></p>
                         </div>
                       </button>
                     );
@@ -155,12 +156,12 @@ export const CheatsheetView: React.FC<CheatsheetViewProps> = ({
       ) : (
         <div className="space-y-5">
           <div className="relative max-w-md">
-            <Search className="w-3.5 h-3.5 text-[#7C818B] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#5C616B] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar comando (nmap, promptfoo, mcp-scan, sigma)..."
-              className="w-full bg-white border border-[#D4D0C5] pl-9 pr-3 py-2 text-xs text-[#141517] focus:outline-none focus:border-[#141517]"
+              placeholder="Buscar comando (nmap, promptfoo, snyk-agent-scan, sigma)..."
+              className="w-full bg-white border border-[#D4D0C5] pl-9 pr-3 py-2 text-xs text-[#141517] placeholder:text-[#5C616B] focus:outline-none focus:border-[#141517]"
             />
           </div>
 
@@ -191,7 +192,7 @@ export const CheatsheetView: React.FC<CheatsheetViewProps> = ({
                               setCopiedCmd(item.cmd);
                               setTimeout(() => setCopiedCmd(null), 1500);
                             }}
-                            className="text-[#8E939D] hover:text-white shrink-0 cursor-pointer"
+                            className="text-[#A3A8B2] hover:text-white shrink-0 cursor-pointer"
                             title="Copiar comando"
                           >
                             {copiedCmd === item.cmd ? (
@@ -201,7 +202,7 @@ export const CheatsheetView: React.FC<CheatsheetViewProps> = ({
                             )}
                           </button>
                         </div>
-                        <p className="text-xs text-[#52565E] p-2.5 bg-[#FAF9F6]">{item.desc}</p>
+                        <p className="text-xs text-[#52565E] p-2.5 bg-[#FAF9F6]"><FormattedText text={item.desc} /></p>
                       </div>
                     ))}
                   </div>

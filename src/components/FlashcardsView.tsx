@@ -4,6 +4,7 @@ import { FlashcardItem, FlashcardProgress } from '../types/course';
 import { defaultFlashcards } from '../data/flashcardsData';
 import { courseModules } from '../data/curriculum';
 import { formatNextIntervalPreview } from '../utils/sm2';
+import { FormattedText } from './FormattedText';
 
 interface FlashcardsViewProps {
   initialModuleFilter?: string;
@@ -135,7 +136,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             Flashcards de Retenção
           </h1>
           <p className="text-sm text-[#52565E] mt-1">
-            Estude com fichas de revisão espaçada cobrindo OWASP LLM 2025, MITRE ATLAS, MCP, PQC, AppSec e Blue Team.
+            Estude com fichas de revisão espaçada cobrindo OWASP LLM 2026, MITRE ATLAS, MCP, PQC, AppSec e Blue Team.
           </p>
         </div>
 
@@ -202,7 +203,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         </div>
 
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-[#7C818B] absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#5C616B] absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             value={search}
             onChange={(e) => {
@@ -210,7 +211,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               setCardIndex(0);
             }}
             placeholder="Filtrar tag ou termo..."
-            className="bg-[#FAF9F6] border border-[#D4D0C5] pl-8 pr-3 py-1.5 text-xs text-[#141517] focus:outline-none focus:border-[#141517] w-48"
+            className="bg-[#FAF9F6] border border-[#D4D0C5] pl-8 pr-3 py-1.5 text-xs text-[#141517] placeholder:text-[#5C616B] focus:outline-none focus:border-[#141517] w-48"
           />
         </div>
       </div>
@@ -219,7 +220,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
       {mode === 'study' ? (
         activeCard ? (
           <div className="max-w-[760px] mx-auto space-y-5 pt-2">
-            <div className="flex items-center justify-between text-[11px] font-mono-tech text-[#7C818B]">
+            <div className="flex items-center justify-between text-[11px] font-mono-tech text-[#5C616B]">
               <span>
                 FICHA {safeIndex + 1} DE {filteredCards.length} • {activeCard.category.toUpperCase()}
               </span>
@@ -252,11 +253,11 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
                   <div className="my-auto py-6 text-center">
                     <h2 className="font-editorial text-2xl sm:text-[28px] leading-snug text-[#141517] font-medium">
-                      {activeCard.front}
+                      <FormattedText text={activeCard.front} />
                     </h2>
                   </div>
 
-                  <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono-tech text-[#7C818B]">
+                  <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono-tech text-[#5C616B]">
                     <RotateCw className="w-3 h-3" />
                     CLIQUE OU PRESSIONE ESPAÇO PARA VIRAR A FICHA
                   </div>
@@ -268,12 +269,12 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     <span className="text-[#1D6F42] font-semibold uppercase tracking-wider">
                       RESPOSTA TÉCNICA
                     </span>
-                    <span className="text-[#7C818B]">{activeCard.category}</span>
+                    <span className="text-[#5C616B]">{activeCard.category}</span>
                   </div>
 
                   <div className="space-y-3 my-4">
                     <p className="text-base sm:text-[17px] text-[#141517] whitespace-pre-line leading-relaxed">
-                      {activeCard.back}
+                      <FormattedText text={activeCard.back} />
                     </p>
                     {activeCard.example && (
                       <div className="p-3 bg-[#151618] text-[#DEDCD6] text-xs font-mono-tech">
@@ -282,12 +283,13 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     )}
                     {activeCard.tip && (
                       <div className="p-3 bg-white border-l-2 border-[#C83E2B] text-xs text-[#3F434B]">
-                        <strong className="text-[#141517]">Nota prática:</strong> {activeCard.tip}
+                        <strong className="text-[#141517]">Nota prática:</strong>{' '}
+                        <FormattedText text={activeCard.tip} />
                       </div>
                     )}
                   </div>
 
-                  <div className="text-center text-[11px] font-mono-tech text-[#7C818B]">
+                  <div className="text-center text-[11px] font-mono-tech text-[#5C616B]">
                     AVALIE SUA MEMORIZAÇÃO ABAIXO PARA AGENDAR A PRÓXIMA REVISÃO
                   </div>
                 </div>
@@ -308,7 +310,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     className={`p-3 bg-white border ${btn.border} text-center transition-colors cursor-pointer`}
                   >
                     <div className="text-xs font-semibold text-[#141517]">{btn.label}</div>
-                    <div className="text-[11px] font-mono-tech text-[#7C818B] mt-0.5">
+                    <div className="text-[11px] font-mono-tech text-[#5C616B] mt-0.5">
                       {formatNextIntervalPreview(flashcardProgress[activeCard.id], btn.rating)}
                     </div>
                   </button>
@@ -350,7 +352,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               <div key={card.id} className="p-4 bg-white border border-[#E2DFD7] flex flex-col justify-between space-y-3">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-[10px] font-mono-tech">
-                    <span className="text-[#7C818B] uppercase">{card.category}</span>
+                    <span className="text-[#5C616B] uppercase">{card.category}</span>
                     <div className="flex items-center gap-2">
                       <span className={mastered ? 'text-[#1D6F42] font-semibold' : 'text-[#B45309]'}>
                         {mastered ? 'DOMINADO' : 'REVISAR'}
@@ -362,14 +364,16 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                       )}
                     </div>
                   </div>
-                  <h3 className="text-sm font-semibold text-[#141517]">{card.front}</h3>
+                  <h3 className="text-sm font-semibold text-[#141517]">
+                    <FormattedText text={card.front} />
+                  </h3>
                   <p className="text-xs text-[#52565E] whitespace-pre-line leading-relaxed border-t border-[#EFECE6] pt-2">
-                    {card.back}
+                    <FormattedText text={card.back} />
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1 pt-1">
                   {card.tags.map((t) => (
-                    <span key={t} className="text-[10px] font-mono-tech px-1.5 py-0.5 bg-[#F7F6F2] text-[#666B75]">
+                    <span key={t} className="text-[10px] font-mono-tech px-1.5 py-0.5 bg-[#F7F6F2] text-[#52565E]">
                       {t}
                     </span>
                   ))}
@@ -386,13 +390,13 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           <form onSubmit={handleCreateCard} className="bg-white border border-[#D4D0C5] max-w-lg w-full p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-[#EFECE6] pb-3">
               <h3 className="font-editorial text-xl font-medium text-[#141517]">Nova Ficha de Estudo</h3>
-              <button type="button" onClick={() => setShowAddModal(false)} className="text-[#7C818B] hover:text-[#141517] cursor-pointer">
+              <button type="button" onClick={() => setShowAddModal(false)} className="text-[#5C616B] hover:text-[#141517] cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="text-[11px] font-mono-tech uppercase text-[#7C818B] block mb-1">Módulo</label>
+                <label className="text-[11px] font-mono-tech uppercase text-[#5C616B] block mb-1">Módulo</label>
                 <select
                   value={newModuleId}
                   onChange={(e) => setNewModuleId(e.target.value)}
@@ -406,7 +410,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 </select>
               </div>
               <div>
-                <label className="text-[11px] font-mono-tech uppercase text-[#7C818B] block mb-1">Frente (Pergunta)</label>
+                <label className="text-[11px] font-mono-tech uppercase text-[#5C616B] block mb-1">Frente (Pergunta)</label>
                 <textarea
                   required
                   rows={2}
@@ -416,7 +420,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 />
               </div>
               <div>
-                <label className="text-[11px] font-mono-tech uppercase text-[#7C818B] block mb-1">Verso (Resposta)</label>
+                <label className="text-[11px] font-mono-tech uppercase text-[#5C616B] block mb-1">Verso (Resposta)</label>
                 <textarea
                   required
                   rows={3}
@@ -426,7 +430,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 />
               </div>
               <div>
-                <label className="text-[11px] font-mono-tech uppercase text-[#7C818B] block mb-1">Exemplo / Comando (Opcional)</label>
+                <label className="text-[11px] font-mono-tech uppercase text-[#5C616B] block mb-1">Exemplo / Comando (Opcional)</label>
                 <input
                   value={newExample}
                   onChange={(e) => setNewExample(e.target.value)}

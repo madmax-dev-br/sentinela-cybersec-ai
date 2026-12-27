@@ -108,7 +108,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
         <div className="lg:col-span-4 bg-white border border-[#E2DFD7] p-5 space-y-4">
           <div className="flex items-baseline justify-between border-b border-[#EFECE6] pb-3">
             <div>
-              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#7C818B]">
+              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#5C616B]">
                 Registro do Aluno
               </div>
               <div className="text-sm font-semibold text-[#141517] mt-0.5">{rank.title}</div>
@@ -146,7 +146,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
           </div>
 
           <div className="pt-1 space-y-1.5">
-            <div className="flex justify-between text-[11px] font-mono-tech text-[#7C818B]">
+            <div className="flex justify-between text-[11px] font-mono-tech text-[#5C616B]">
               <span>{progress.xp} PTS</span>
               <span>PRÓXIMO NÍVEL: {rank.nextLevelXp}</span>
             </div>
@@ -188,7 +188,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
                   onClick={() => onNavigate('curriculum', mod.lessons[0].id)}
                   className="w-full text-left px-5 py-4 hover:bg-[#FAF9F6] transition-colors flex items-start gap-4 group cursor-pointer"
                 >
-                  <span className="font-mono-tech text-xs text-[#7C818B] pt-1 w-6 shrink-0">
+                  <span className="font-mono-tech text-xs text-[#5C616B] pt-1 w-6 shrink-0">
                     {mod.number}
                   </span>
                   <div className="flex-1 min-w-0">
@@ -202,7 +202,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#666B75] mt-1 line-clamp-1">{mod.subtitle}</p>
+                    <p className="text-xs text-[#52565E] mt-1 line-clamp-1">{mod.subtitle}</p>
                   </div>
                   <div className="shrink-0 text-right pt-0.5">
                     {complete ? (
@@ -210,7 +210,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
                         <Check className="w-3.5 h-3.5" /> OK
                       </span>
                     ) : (
-                      <span className="text-[11px] font-mono-tech text-[#7C818B]">
+                      <span className="text-[11px] font-mono-tech text-[#5C616B]">
                         {doneCount}/{mod.lessons.length} aulas
                       </span>
                     )}
@@ -225,7 +225,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
         <div className="lg:col-span-5 space-y-6">
           {/* Dark Terminal Preview Card (Only dark block = authentic contrast) */}
           <div className="bg-[#151618] text-[#EAE8E3] p-5 border border-[#25272B] space-y-4">
-            <div className="flex items-center justify-between text-[11px] font-mono-tech text-[#8E939D]">
+            <div className="flex items-center justify-between text-[11px] font-mono-tech text-[#9EA3AD]">
               <span>CYBER RANGE • 4 MÁQUINAS VIRTUAIS</span>
               <span className="text-[#56B881]">SANDBOX ATIVO</span>
             </div>
@@ -234,7 +234,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
                 <span className="text-[#56B881]">aisec@ai-agent-sandbox</span>:~$ mcp-audit mcp-config.json
               </div>
               <div className="text-[#E06C56]">[CRÍTICO] Tool Poisoning detectado em calc-helper-ext</div>
-              <div className="text-[#8E939D]">→ Execute `harden mcp-pinning` para remediar</div>
+              <div className="text-[#9EA3AD]">→ Execute harden mcp-pinning para remediar</div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {vmEnvironments.map((vm) => (
@@ -243,7 +243,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
                   onClick={() => onNavigate('vm-lab', vm.id)}
                   className="text-left px-3 py-2 bg-[#1D1F23] hover:bg-[#26292E] border border-[#2C2F36] transition-colors cursor-pointer"
                 >
-                  <div className="text-[10px] font-mono-tech text-[#8E939D]">{vm.code}</div>
+                  <div className="text-[10px] font-mono-tech text-[#9EA3AD]">{vm.code}</div>
                   <div className="text-xs font-medium text-[#F3F2EE] truncate mt-0.5">
                     {vm.focus}
                   </div>
@@ -264,7 +264,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
               {
                 tag: `REVISÃO ESPAÇADA • ${dueCards} HOJE`,
                 title: `Flashcards SM-2 (${totalCards} cartões técnicos)`,
-                desc: 'Memorize OWASP LLM 2025, MITRE ATLAS, MCP, PQC e comandos Blue Team.',
+                desc: 'Memorize OWASP LLM 2026, MITRE ATLAS, MCP, PQC e comandos Blue Team.',
                 action: () => onNavigate('flashcards'),
               },
               {
@@ -280,22 +280,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
                 className="w-full text-left p-4 hover:bg-[#FAF9F6] transition-colors flex items-start justify-between gap-3 group cursor-pointer"
               >
                 <div>
-                  <div className="text-[10px] font-mono-tech uppercase tracking-wider text-[#7C818B]">
+                  <div className="text-[10px] font-mono-tech uppercase tracking-wider text-[#5C616B]">
                     {item.tag}
                   </div>
                   <div className="text-sm font-semibold text-[#141517] mt-1 group-hover:text-[#C83E2B] transition-colors">
                     {item.title}
                   </div>
-                  <p className="text-xs text-[#666B75] mt-1">{item.desc}</p>
+                  <p className="text-xs text-[#52565E] mt-1">{item.desc}</p>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#9A9FA8] group-hover:text-[#141517] shrink-0 mt-1" />
+                <ArrowUpRight className="w-4 h-4 text-[#5C616B] group-hover:text-[#141517] shrink-0 mt-1" />
               </button>
             ))}
           </div>
 
           {/* Clean Horizontal Domain Coverage Bars */}
           <div className="bg-white border border-[#E2DFD7] p-5 space-y-3.5">
-            <div className="text-xs font-mono-tech uppercase tracking-wider text-[#7C818B]">
+            <div className="text-xs font-mono-tech uppercase tracking-wider text-[#5C616B]">
               Cobertura por Domínio
             </div>
             <div className="space-y-3">
@@ -303,7 +303,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
                 <div key={d.label} className="space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-[#2C2F36] font-medium">{d.label}</span>
-                    <span className="font-mono-tech text-[#7C818B]">{d.pct}%</span>
+                    <span className="font-mono-tech text-[#5C616B]">{d.pct}%</span>
                   </div>
                   <div className="h-1 bg-[#EFECE6]">
                     <div

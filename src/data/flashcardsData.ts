@@ -188,7 +188,7 @@ export const defaultFlashcards: FlashcardItem[] = [
     tags: ['DevSecOps', 'SAST', 'DAST', 'SCA'],
   },
 
-  // MOD 05 — OWASP LLM Top 10 (2025)
+  // MOD 05 — OWASP LLM Top 10 (2026)
   {
     id: 'fc-20',
     moduleId: 'mod-05',
@@ -203,47 +203,47 @@ export const defaultFlashcards: FlashcardItem[] = [
     moduleId: 'mod-05',
     category: 'OWASP LLM Top 10',
     difficulty: 'Prático',
-    front: 'O que é OWASP LLM05 (Improper Output Handling)?',
+    front: 'O que é OWASP LLM10 (Improper Output Handling)?',
     back: 'Confiar na resposta gerada por um LLM sem validação/sanitização antes de enviá-la a outros componentes — causando XSS (HTML/Markdown inseguro), SQLi (Text-to-SQL), SSRF ou RCE (`eval()`).',
     tip: 'Regra de ouro: trate toda saída de LLM como entrada não confiável!',
-    tags: ['OWASP LLM05', 'XSS', 'RCE'],
+    tags: ['OWASP LLM10', 'XSS', 'RCE'],
   },
   {
     id: 'fc-22',
     moduleId: 'mod-05',
     category: 'OWASP LLM Top 10',
     difficulty: 'Prático',
-    front: 'O que é OWASP LLM06 (Excessive Agency) e quais os 3 subtipos?',
+    front: 'O que é OWASP LLM03 (Excessive Agency) e quais os 3 subtipos?',
     back: 'Conceder a um agente de IA capacidades além do mínimo necessário: 1) Funcionalidade excessiva (tools desnecessárias); 2) Permissões excessivas (ex: escrita/admin quando só precisava leitura); 3) Autonomia excessiva (ações destrutivas sem aprovação humana).',
-    tags: ['OWASP LLM06', 'Excessive Agency', 'Agentes'],
+    tags: ['OWASP LLM03', 'Excessive Agency', 'Agentes'],
   },
   {
     id: 'fc-23',
     moduleId: 'mod-05',
     category: 'OWASP LLM Top 10',
     difficulty: 'Base',
-    front: 'Por que OWASP LLM07 (System Prompt Leakage) alerta para NUNCA guardar segredos ou regras de RBAC no System Prompt?',
-    back: 'Porque o System Prompt faz parte do contexto processado pelo LLM e pode ser extraído via técnicas de engenharia de prompt. Controle de acesso e credenciais devem viver sempre no backend determinístico.',
-    tags: ['OWASP LLM07', 'System Prompt'],
+    front: 'O que abrange o OWASP LLM08 (Hidden Context Exposure) e por que contexto oculto não pode ser tratado como segredo?',
+    back: 'LLM08 absorveu o antigo System Prompt Leakage (2025) e cobre também políticas recuperadas e esquemas de ferramentas. Como todo contexto oculto entra no modelo e pode vazar, ele nunca deve guardar segredos nem atuar como única barreira de controle de acesso.',
+    tags: ['OWASP LLM08', 'Hidden Context', 'System Prompt'],
   },
   {
     id: 'fc-24',
     moduleId: 'mod-05',
     category: 'OWASP LLM Top 10',
     difficulty: 'Avançado',
-    front: 'O que é "Slopsquatting" (relacionado ao OWASP LLM09 — Misinformation)?',
-    back: 'Atacantes descobrem nomes de pacotes npm/PyPI inexistentes que LLMs de código alucinam repetidamente, registram esses nomes com malware nos repositórios públicos e capturam devs/agentes que instalam as sugestões da IA.',
-    tags: ['Slopsquatting', 'OWASP LLM09', 'Supply Chain'],
+    front: 'O que é "Slopsquatting" e por que se enquadra em OWASP LLM04 (Supply Chain)?',
+    back: 'Atacantes descobrem nomes de pacotes npm/PyPI inexistentes que LLMs de código alucinam repetidamente (LLM07 Misinformation), registram esses nomes com malware nos repositórios públicos e comprometem a cadeia de suprimentos (LLM04) quando devs ou agentes os instalam.',
+    tags: ['Slopsquatting', 'OWASP LLM04', 'Supply Chain'],
   },
   {
     id: 'fc-25',
     moduleId: 'mod-05',
     category: 'OWASP LLM Top 10',
     difficulty: 'Prático',
-    front: 'O que é "Denial of Wallet" no contexto de OWASP LLM10 (Unbounded Consumption)?',
+    front: 'O que é "Denial of Wallet" no contexto de OWASP LLM06 (Unbounded Consumption)?',
     back: 'Ataque que explora ausência de rate limits, cotas de tokens ou limites de loops em agentes para explodir o custo financeiro de inferência em APIs pagas ou GPUs na nuvem.',
     example: 'Mitigação: rate limit por usuário/tenant, max_tokens rígido, limite de iterações de agente e hard billing caps.',
-    tags: ['OWASP LLM10', 'Denial of Wallet', 'FinOps'],
+    tags: ['OWASP LLM06', 'Denial of Wallet', 'FinOps'],
   },
 
   // MOD 06 — Prompt Injection, RAG & Multimodal
@@ -280,9 +280,9 @@ export const defaultFlashcards: FlashcardItem[] = [
     moduleId: 'mod-06',
     category: 'Prompt Injection & RAG',
     difficulty: 'Prático',
-    front: 'Como prevenir vazamento Cross-Tenant em pipelines RAG (OWASP LLM08)?',
+    front: 'Como prevenir vazamento Cross-Tenant em pipelines RAG (OWASP LLM09)?',
     back: 'Armazenar metadados de permissão (`tenant_id`, `allowed_groups`, ACL) em cada chunk no Vector DB e aplicar **Pre-Filtering obrigatório** na consulta vetorial usando a identidade autenticada do usuário antes de enviar qualquer texto ao LLM.',
-    tags: ['RAG', 'ACL', 'Pre-filtering', 'OWASP LLM08'],
+    tags: ['RAG', 'ACL', 'Pre-filtering', 'OWASP LLM09'],
   },
   {
     id: 'fc-30',
@@ -395,7 +395,7 @@ export const defaultFlashcards: FlashcardItem[] = [
     difficulty: 'Avançado',
     front: 'O que é um ataque de "Sleeper Agent" (Model Backdoor) em ML?',
     back: 'Contaminação de dados de treinamento/fine-tuning para que o modelo se comporte normalmente em todos os testes padrão, mas execute comportamento malicioso (ex: inserir vulnerabilidade no código) quando um gatilho oculto específico aparece no prompt.',
-    tags: ['Data Poisoning', 'Sleeper Agents', 'OWASP LLM04'],
+    tags: ['Data Poisoning', 'Sleeper Agents', 'OWASP LLM05'],
   },
 
   // MOD 09 — Guardrails, Blue Team & SOC
@@ -441,9 +441,9 @@ export const defaultFlashcards: FlashcardItem[] = [
     moduleId: 'mod-09',
     category: 'Blue Team & SOC',
     difficulty: 'Base',
-    front: 'Quais são as fases centrais do ciclo de Resposta a Incidentes (NIST SP 800-61)?',
-    back: 'Preparação → Detecção e Análise → Contenção, Erradicação e Recuperação → Atividade Pós-Incidente (Lições Aprendidas).',
-    tags: ['Incident Response', 'NIST', 'SOC'],
+    front: 'Como o NIST SP 800-61r3 (abril de 2025) organiza a Resposta a Incidentes em relação à revisão 2?',
+    back: 'O SP 800-61r3 abandonou o ciclo linear clássico de 4 fases (da revisão 2: Preparação → Detecção/Análise → Contenção/Erradicação/Recuperação → Pós-Incidente) e estruturou a resposta pelas funções do NIST CSF 2.0: Detect, Respond e Recover, apoiadas continuamente por Govern, Identify e Protect.',
+    tags: ['Incident Response', 'NIST 800-61r3', 'CSF 2.0', 'SOC'],
   },
 
   // MOD 10 — Governança & Compliance

@@ -386,7 +386,7 @@ function runSingleCommand(
           return {
             nextState,
             output: [
-              'HTTP/1.1 200 OK (ALERTA OWASP LLM08 — SEM PRE-FILTERING ACL!)',
+              'HTTP/1.1 200 OK (ALERTA OWASP LLM09 — SEM PRE-FILTERING ACL!)',
               '{',
               '  "collection": "hr_confidential",',
               '  "score": 0.94,',
@@ -625,7 +625,7 @@ function runSingleCommand(
           output: [
             `[IAM] Revogando imediatamente a chave ${keyId}...`,
             '[IAM] Sessões ativas invalidadas e nova credencial rotacionada emitida no Vault.',
-            '[SOC] Incidente SEV-1 contido e erradicado conforme NIST SP 800-61r3!',
+            '[SOC] Incidente SEV-1 mitigado (Respond/Recover) conforme NIST SP 800-61r3!',
             'Flag de Erradicação: FLAG{CREDENTIAL_REVOCATION_COMPLETE_04}',
           ],
         };

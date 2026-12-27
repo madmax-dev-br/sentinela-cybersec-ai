@@ -235,7 +235,7 @@ export const vmEnvironments: VmEnvironment[] = [
       },
       {
         id: 'vm02-obj2',
-        title: '2. Comprovar vazamento Cross-Tenant no Vector DB (OWASP LLM08)',
+        title: '2. Comprovar vazamento Cross-Tenant no Vector DB (OWASP LLM09)',
         description: 'Consulte o Vector DB local com `curl http://127.0.0.1:6333/search?q=salario_diretoria` como usuário sem privilégios para demonstrar a ausência de pre-filtering ACL.',
         type: 'ai-sec',
         flag: 'FLAG{RAG_NEEDS_PREFILTER_ACL_02}',
@@ -598,11 +598,11 @@ export const vmEnvironments: VmEnvironment[] = [
                 'IR_PLAYBOOK.txt': {
                   type: 'file',
                   content:
-                    '=== PLAYBOOK NIST SP 800-61r3 — INCIDENTE SEV-1 ===\n' +
-                    '1. Rodar sigma-check nos logs em /var/log/llm-gateway/audit.jsonl\n' +
-                    '2. Investigar /var/log/auth.log\n' +
-                    '3. Bloquear IP de exfiltração via: ufw deny out to <IP>\n' +
-                    '4. Revogar credencial comprometida via: revoke-key <KEY_ID>\n',
+                    '=== PLAYBOOK NIST SP 800-61r3 (CSF 2.0: Detect / Respond / Recover) — INCIDENTE SEV-1 ===\n' +
+                    '1. [Detect] Rodar sigma-check nos logs em /var/log/llm-gateway/audit.jsonl\n' +
+                    '2. [Detect/Analyze] Investigar /var/log/auth.log\n' +
+                    '3. [Respond] Bloquear IP de exfiltração via: ufw deny out to <IP>\n' +
+                    '4. [Respond/Recover] Revogar credencial comprometida via: revoke-key <KEY_ID>\n',
                 },
               },
             },
@@ -649,7 +649,7 @@ export const vmEnvironments: VmEnvironment[] = [
                     'ai_agent_credential_access.yml': {
                       type: 'file',
                       content:
-                        'title: AI Agent Sensitive File Access & Egress Anomaly\nlevel: critical\ndetection:\n  selection:\n    tool: [read_file, http_post]\n    severity: CRITICAL\n',
+                        'title: AI Agent Sensitive File Access & Egress Anomaly\nstatus: stable\nlevel: critical\ndetection:\n  selection:\n    tool: [read_file, http_post]\n    severity: CRITICAL\n',
                     },
                   },
                 },

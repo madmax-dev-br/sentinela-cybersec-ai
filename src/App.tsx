@@ -186,7 +186,7 @@ export function App() {
             <span className="font-semibold tracking-[-0.02em] text-[15px] text-[#141517]">
               Sentinela
             </span>
-            <span className="hidden sm:inline-block text-[11px] font-mono-tech text-[#7C818B] border-l border-[#D8D4CA] pl-2.5">
+            <span className="hidden sm:inline-block text-[11px] font-mono-tech text-[#5C616B] border-l border-[#D8D4CA] pl-2.5">
               SEC & IA
             </span>
           </button>
@@ -202,7 +202,7 @@ export function App() {
                   className={`relative h-full px-2.5 lg:px-3 text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer flex items-center focus:outline-none focus-visible:underline ${
                     active
                       ? 'text-[#141517]'
-                      : 'text-[#666B75] hover:text-[#141517]'
+                      : 'text-[#52565E] hover:text-[#141517]'
                   }`}
                 >
                   {item.label}
@@ -316,9 +316,9 @@ export function App() {
 
       {/* Subtle Editorial Footer */}
       <footer className="border-t border-[#E2DFD7] py-6 mt-12 no-print">
-        <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#7C818B] font-mono-tech">
+        <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#5C616B] font-mono-tech">
           <span>SENTINELA // MANUAL INTERATIVO DE CIBERSEGURANÇA & SEGURANÇA DE IA</span>
-          <span>ED. 2026 • OWASP LLM 2025 • MITRE ATLAS • NIST PQC</span>
+          <span>ED. 2026 • OWASP LLM 2026 • MITRE ATLAS • NIST PQC</span>
         </div>
       </footer>
 

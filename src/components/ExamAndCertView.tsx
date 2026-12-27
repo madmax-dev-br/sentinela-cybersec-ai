@@ -1,6 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Clock, Play, RotateCcw, Printer, Check, X } from 'lucide-react';
 import { examQuestions } from '../data/examAndChecklistData';
+import { totalCourseDurationMin, formatDuration } from '../data/curriculum';
+import { shuffleIndices } from '../utils/quiz';
+import { FormattedText } from './FormattedText';
 
 interface ExamAndCertViewProps {
   bestScore: number | null;
@@ -18,7 +21,22 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
   const [phase, setPhase] = useState<'intro' | 'running' | 'results' | 'certificate'>('intro');
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [optionOrders, setOptionOrders] = useState<Record<string, number[]>>({});
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
+  const answersRef = useRef<Record<string, number>>({});
+
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
+
+  const finalizeWithAnswers = (submittedAnswers: Record<string, number>) => {
+    const correct = examQuestions.filter(
+      (q) => submittedAnswers[q.id] === q.correctIndex
+    ).length;
+    const pct = Math.round((correct / examQuestions.length) * 100);
+    onFinishExam(pct);
+    setPhase('results');
+  };
 
   useEffect(() => {
     if (phase !== 'running') return;
@@ -26,27 +44,30 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
       setSecondsLeft((s) => {
         if (s <= 1) {
           clearInterval(timer);
-          finalizeExam();
+          finalizeWithAnswers(answersRef.current);
           return 0;
         }
         return s - 1;
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [phase, answers]);
+  }, [phase]);
 
   const startExam = () => {
+    const freshOrders: Record<string, number[]> = {};
+    for (const q of examQuestions) {
+      freshOrders[q.id] = shuffleIndices(q.options.length);
+    }
+    setOptionOrders(freshOrders);
     setAnswers({});
+    answersRef.current = {};
     setCurrentIdx(0);
     setSecondsLeft(25 * 60);
     setPhase('running');
   };
 
   const finalizeExam = () => {
-    const correct = examQuestions.filter((q) => answers[q.id] === q.correctIndex).length;
-    const pct = Math.round((correct / examQuestions.length) * 100);
-    onFinishExam(pct);
-    setPhase('results');
+    finalizeWithAnswers(answers);
   };
 
   const formatClock = (sec: number) => {
@@ -104,21 +125,28 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
               {studentName || 'Especialista em Cibersegurança'}
             </div>
             <p className="text-sm text-[#3F434B] max-w-2xl mx-auto leading-relaxed">
-              completou com aprovação o programa integral de <strong>Cibersegurança Moderna & Segurança de IA</strong>,
-              abrangendo Zero Trust, Criptografia Pós-Quântica (NIST PQC), AppSec/APIs, Cloud/Kubernetes, OWASP LLM Top 10 (2025),
+              completou com aprovação o programa integral de <strong>Cibersegurança Moderna & Segurança de IA</strong>{' '}
+              (carga horária de <strong>{formatDuration(totalCourseDurationMin)}</strong> / {totalCourseDurationMin} minutos),
+              abrangendo Zero Trust, Criptografia Pós-Quântica (NIST PQC), AppSec/APIs, Cloud/Kubernetes, OWASP LLM Top 10 (2026),
               Prompt Injection, Segurança de RAG, Agentes Autônomos & Protocolo MCP, MLOps Supply Chain e Resposta a Incidentes SOC.
             </p>
-            <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto pt-4 border-t border-[#E2DFD7] text-xs font-mono-tech">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto pt-4 border-t border-[#E2DFD7] text-xs font-mono-tech">
               <div>
-                <div className="text-[#7C818B] text-[10px]">APROVEITAMENTO</div>
+                <div className="text-[#5C616B] text-[10px]">APROVEITAMENTO</div>
                 <div className="text-base font-semibold text-[#1D6F42] mt-1">{effectiveBest}%</div>
               </div>
               <div>
-                <div className="text-[#7C818B] text-[10px]">DATA DE EMISSÃO</div>
+                <div className="text-[#5C616B] text-[10px]">CARGA HORÁRIA</div>
+                <div className="text-xs font-semibold text-[#141517] mt-1.5">
+                  {formatDuration(totalCourseDurationMin)} ({totalCourseDurationMin} min)
+                </div>
+              </div>
+              <div>
+                <div className="text-[#5C616B] text-[10px]">DATA DE EMISSÃO</div>
                 <div className="text-xs font-semibold text-[#141517] mt-1.5">{todayStr}</div>
               </div>
               <div>
-                <div className="text-[#7C818B] text-[10px]">REGISTRO</div>
+                <div className="text-[#5C616B] text-[10px]">REGISTRO</div>
                 <div className="text-xs font-semibold text-[#141517] mt-1.5">SNT-AI-2026</div>
               </div>
             </div>
@@ -140,7 +168,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
               Exame de Certificação em Cibersegurança & IA
             </h1>
             <p className="text-sm text-[#52565E] mt-2 leading-relaxed">
-              20 questões baseadas em incidentes e decisões reais de engenharia (AppSec, PQC, Cloud, OWASP LLM 2025,
+              20 questões baseadas em incidentes e decisões reais de engenharia (AppSec, PQC, Cloud, OWASP LLM 2026,
               EchoLeak, MCP, Pickle/Safetensors e SOC). Nota mínima de aprovação: <strong className="text-[#141517]">75%</strong>.
             </p>
           </div>
@@ -148,17 +176,17 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
           <div className="grid grid-cols-3 border border-[#E2DFD7] divide-x divide-[#E2DFD7] bg-[#FAF9F6] text-center">
             <div className="p-4">
               <div className="text-xl font-mono-tech font-semibold text-[#141517]">{examQuestions.length}</div>
-              <div className="text-[11px] font-mono-tech text-[#7C818B] mt-0.5">QUESTÕES</div>
+              <div className="text-[11px] font-mono-tech text-[#5C616B] mt-0.5">QUESTÕES</div>
             </div>
             <div className="p-4">
               <div className="text-xl font-mono-tech font-semibold text-[#141517]">25 min</div>
-              <div className="text-[11px] font-mono-tech text-[#7C818B] mt-0.5">TEMPO</div>
+              <div className="text-[11px] font-mono-tech text-[#5C616B] mt-0.5">TEMPO</div>
             </div>
             <div className="p-4">
               <div className="text-xl font-mono-tech font-semibold text-[#1D6F42]">
                 {bestScore !== null ? `${bestScore}%` : '—'}
               </div>
-              <div className="text-[11px] font-mono-tech text-[#7C818B] mt-0.5">MELHOR NOTA</div>
+              <div className="text-[11px] font-mono-tech text-[#5C616B] mt-0.5">MELHOR NOTA</div>
             </div>
           </div>
 
@@ -186,6 +214,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
   if (phase === 'running') {
     const q = examQuestions[currentIdx];
     const answeredCount = Object.keys(answers).length;
+    const order = optionOrders[q.id] ?? q.options.map((_, i) => i);
     return (
       <div className="max-w-3xl mx-auto space-y-5">
         <div className="bg-white border border-[#E2DFD7] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -215,7 +244,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
                   ? 'bg-[#141517] text-[#F7F6F2] border-[#141517]'
                   : answers[item.id] !== undefined
                   ? 'bg-[#EFECE6] text-[#141517] border-[#C9C5BA]'
-                  : 'bg-white text-[#7C818B] border-[#E2DFD7]'
+                  : 'bg-white text-[#5C616B] border-[#E2DFD7]'
               }`}
             >
               {idx + 1}
@@ -224,36 +253,39 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
         </div>
 
         <div className="bg-white border border-[#E2DFD7] p-6 sm:p-8 space-y-5">
-          <div className="text-[11px] font-mono-tech uppercase text-[#7C818B]">
+          <div className="text-[11px] font-mono-tech uppercase text-[#5C616B]">
             {q.domain} • {q.difficulty}
           </div>
 
           {q.scenario && (
             <div className="p-4 bg-[#FAF9F6] border-l-2 border-[#C83E2B] text-sm text-[#2C2F36] leading-relaxed">
               <strong className="font-mono-tech text-[11px] uppercase text-[#C83E2B] block mb-1">Cenário</strong>
-              {q.scenario}
+              <FormattedText text={q.scenario} />
             </div>
           )}
 
-          <h2 className="font-editorial text-2xl font-medium text-[#141517] leading-snug">{q.question}</h2>
+          <h2 className="font-editorial text-2xl font-medium text-[#141517] leading-snug">
+            <FormattedText text={q.question} />
+          </h2>
 
           <div className="space-y-2">
-            {q.options.map((opt, idx) => {
-              const selected = answers[q.id] === idx;
+            {order.map((origIdx, displayIdx) => {
+              const opt = q.options[origIdx];
+              const selected = answers[q.id] === origIdx;
               return (
                 <button
-                  key={idx}
-                  onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: idx }))}
+                  key={origIdx}
+                  onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: origIdx }))}
                   className={`w-full text-left p-4 border text-sm transition-colors cursor-pointer ${
                     selected
                       ? 'bg-[#141517] border-[#141517] text-[#F7F6F2]'
                       : 'bg-[#FAF9F6] border-[#E2DFD7] text-[#2C2F36] hover:border-[#ABA69B]'
                   }`}
                 >
-                  <span className="font-mono-tech text-xs mr-2.5 opacity-60">
-                    {String.fromCharCode(65 + idx)}.
+                  <span className="font-mono-tech text-xs mr-2.5 opacity-75">
+                    {String.fromCharCode(65 + displayIdx)}.
                   </span>
-                  {opt}
+                  <FormattedText text={opt} />
                 </button>
               );
             })}
@@ -297,7 +329,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
         }`}
       >
         <div>
-          <div className="text-[11px] font-mono-tech uppercase text-[#7C818B]">Resultado Final</div>
+          <div className="text-[11px] font-mono-tech uppercase text-[#5C616B]">Resultado Final</div>
           <h2 className="font-editorial text-3xl font-medium text-[#141517] mt-1">
             {scorePct}% ({correctCount} de {examQuestions.length} acertos)
           </h2>
@@ -354,7 +386,7 @@ export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
                 </div>
               )}
               <p className="text-xs text-[#3F434B] bg-[#FAF9F6] p-3 border border-[#EFECE6] leading-relaxed">
-                {q.explanation}
+                <FormattedText text={q.explanation} />
               </p>
             </div>
           );

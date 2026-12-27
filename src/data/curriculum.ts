@@ -20,3 +20,20 @@ export const allLessons: (Lesson & { moduleId: string; moduleNumber: string; mod
 export function getLessonById(lessonId: string) {
   return allLessons.find((l) => l.id === lessonId);
 }
+
+export function getModuleDurationMin(mod: CourseModule): number {
+  return mod.lessons.reduce((sum, lesson) => sum + lesson.durationMin, 0);
+}
+
+export const totalCourseDurationMin: number = allLessons.reduce(
+  (sum, lesson) => sum + lesson.durationMin,
+  0
+);
+
+export function formatDuration(totalMin: number): string {
+  const hours = Math.floor(totalMin / 60);
+  const mins = totalMin % 60;
+  if (hours === 0) return `${mins} min`;
+  if (mins === 0) return `${hours}h`;
+  return `${hours}h${String(mins).padStart(2, '0')}`;
+}

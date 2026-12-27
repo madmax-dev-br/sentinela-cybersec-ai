@@ -62,6 +62,11 @@ export interface LessonSection {
   };
 }
 
+export interface LessonSource {
+  title: string;
+  url: string;
+}
+
 export interface Lesson {
   id: string;
   title: string;
@@ -73,6 +78,7 @@ export interface Lesson {
   codeComparison?: CodeComparison;
   realWorldCase: RealWorldCase;
   quickCheck: LessonCheck;
+  sources: LessonSource[];
   relatedVmId?: string;
   relatedPlaygroundId?: string;
 }

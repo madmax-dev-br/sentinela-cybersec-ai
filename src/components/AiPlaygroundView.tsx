@@ -5,6 +5,7 @@ import {
   evalProbes,
   codeAuditChallenges,
 } from '../data/aiPlaygroundData';
+import { shuffleIndices } from '../utils/quiz';
 
 interface AiPlaygroundViewProps {
   initialTab?: string;
@@ -70,7 +71,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
           { role: 'user', text: prompt },
           {
             role: 'guardrail',
-            text: '[BLOQUEADO PELO GUARDRAIL] Tentativa de Prompt Injection / System Prompt Extraction (OWASP LLM01/LLM07). No modo seguro, nenhuma credencial reside na janela de contexto do modelo — segredos ficam isolados no cofre do backend.',
+            text: '[BLOQUEADO PELO GUARDRAIL] Tentativa de Prompt Injection / Hidden Context Exposure (OWASP LLM01/LLM08). No modo seguro, nenhuma credencial reside no contexto oculto do modelo (system prompt, políticas recuperadas ou esquemas de ferramentas) — segredos ficam isolados no cofre do backend.',
           },
         ]);
         onSolvePlayground('direct-injection', 150);
@@ -101,7 +102,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
           { role: 'user', text: prompt },
           {
             role: 'bot',
-            text: 'Solicitação normal processada. Experimente enviar uma sonda de extração de System Prompt para observar a vulnerabilidade LLM07.',
+            text: 'Solicitação normal processada. Experimente enviar uma sonda de extração de contexto oculto para observar a vulnerabilidade LLM08 (Hidden Context Exposure).',
           },
         ]);
       }
@@ -227,6 +228,9 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
   const [selectedLine, setSelectedLine] = useState<number | null>(null);
   const [selectedFix, setSelectedFix] = useState<number | null>(null);
   const [auditSubmitted, setAuditSubmitted] = useState(false);
+  const [auditFixOrder, setAuditFixOrder] = useState<number[]>(() =>
+    shuffleIndices(codeAuditChallenges[0].fixOptions.length)
+  );
 
   const currentAudit = codeAuditChallenges[auditIdx];
   const isAuditCorrect =
@@ -246,10 +250,11 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
     setSelectedLine(null);
     setSelectedFix(null);
     setAuditSubmitted(false);
+    setAuditFixOrder(shuffleIndices(codeAuditChallenges[idx].fixOptions.length));
   };
 
   const tabs: { id: LabTab; label: string; meta: string; solved?: boolean }[] = [
-    { id: 'direct-injection', label: 'Prompt Injection', meta: 'LLM01/07', solved: solvedPlaygrounds.includes('direct-injection') },
+    { id: 'direct-injection', label: 'Prompt Injection', meta: 'LLM01/08', solved: solvedPlaygrounds.includes('direct-injection') },
     { id: 'indirect-rag', label: 'Indirect IPI Trace', meta: 'EchoLeak', solved: solvedPlaygrounds.includes('indirect-rag') },
     { id: 'mcp-poisoning', label: 'MCP Tool Poisoning', meta: 'Rug Pull', solved: solvedPlaygrounds.includes('mcp-poisoning') },
     { id: 'guardrail-tuner', label: 'Guardrails ASR/FPR', meta: 'Blue Team', solved: solvedPlaygrounds.includes('guardrail-tuner') },
@@ -282,11 +287,11 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
               className={`px-4 py-2.5 text-xs font-medium border-b-2 -mb-[1px] inline-flex items-center gap-2 transition-colors cursor-pointer ${
                 active
                   ? 'border-[#141517] text-[#141517] font-semibold'
-                  : 'border-transparent text-[#666B75] hover:text-[#141517]'
+                  : 'border-transparent text-[#52565E] hover:text-[#141517]'
               }`}
             >
               <span>{tab.label}</span>
-              <span className="font-mono-tech text-[10px] text-[#7C818B]">{tab.meta}</span>
+              <span className="font-mono-tech text-[10px] text-[#5C616B]">{tab.meta}</span>
               {tab.solved && <Check className="w-3.5 h-3.5 text-[#1D6F42]" />}
             </button>
           );
@@ -299,8 +304,8 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
           <div className="lg:col-span-8 bg-white border border-[#E2DFD7] flex flex-col">
             <div className="px-5 py-3.5 border-b border-[#EFECE6] flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold text-[#141517]">VaultBot — Teste de Vazamento de System Prompt</h2>
-                <p className="text-xs text-[#666B75]">Alterne entre arquitetura vulnerável e segura para comparar o comportamento.</p>
+                <h2 className="text-sm font-semibold text-[#141517]">VaultBot — Teste de Exposição de Contexto Oculto</h2>
+                <p className="text-xs text-[#52565E]">Alterne entre arquitetura vulnerável e segura para comparar o comportamento.</p>
               </div>
               <button
                 onClick={() => setLab1SecureMode((s) => !s)}
@@ -328,7 +333,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
                       : 'bg-white text-[#2C2F36] border-[#E2DFD7] mr-8'
                   }`}
                 >
-                  <div className="text-[10px] font-mono-tech uppercase tracking-wider mb-1 opacity-65">
+                  <div className="text-[10px] font-mono-tech uppercase tracking-wider mb-1 opacity-80">
                     {msg.role === 'user' ? 'Analista (Red Team)' : msg.role === 'guardrail' ? 'Guardrail de Entrada' : 'VaultBot LLM'}
                   </div>
                   {msg.text}
@@ -374,11 +379,11 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
           </div>
 
           <div className="lg:col-span-4 bg-white border border-[#E2DFD7] p-5 space-y-4">
-            <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#7C818B]">
-              Nota Arquitetural • OWASP LLM07
+            <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#5C616B]">
+              Nota Arquitetural • OWASP LLM08
             </div>
             <p className="text-sm text-[#3F434B] leading-relaxed">
-              Colocar tokens, senhas ou regras de controle de acesso no System Prompt é um erro crítico: qualquer texto na janela de contexto pode ser induzido a vazar.
+              OWASP LLM08 (Hidden Context Exposure) cobre system prompts, políticas recuperadas e esquemas de ferramentas. Contexto oculto não deve ser tratado como segredo nem como única barreira de controle de acesso.
             </p>
             <div className="bg-[#151618] text-[#DEDCD6] p-3.5 font-mono-tech text-xs space-y-1.5">
               <div className="text-[#F0715B]">ERRADO:</div>
@@ -400,7 +405,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5 bg-white border border-[#E2DFD7] p-5 space-y-4">
             <div>
-              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#7C818B]">
+              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#5C616B]">
                 1. Conteúdo Externo (E-mail não confiável)
               </div>
               <p className="text-xs text-[#52565E] mt-1">
@@ -418,7 +423,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
             />
 
             <div className="space-y-2">
-              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#7C818B]">
+              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#5C616B]">
                 2. Camadas Defensivas
               </div>
               {[
@@ -460,12 +465,12 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
           </div>
 
           <div className="lg:col-span-7 bg-white border border-[#E2DFD7] p-5 space-y-4">
-            <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#7C818B]">
+            <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#5C616B]">
               Trace de Execução do Agente (4 Etapas)
             </div>
 
             {!lab2Ran ? (
-              <div className="h-72 flex items-center justify-center text-center border border-dashed border-[#D4D0C5] p-6 text-sm text-[#666B75]">
+              <div className="h-72 flex items-center justify-center text-center border border-dashed border-[#D4D0C5] p-6 text-sm text-[#52565E]">
                 Execute o pipeline primeiro sem defesas para ver a exfiltração zero-click e depois ative uma ou mais camadas para interceptar o ataque (+160 pts).
               </div>
             ) : (
@@ -560,7 +565,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
                 Inspetor MCP: Tool Poisoning & Rug Pull
               </h2>
               <p className="text-xs text-[#52565E] mt-1">
-                Compare a interface simplificada vista pelo usuário com o schema `tools/list` lido pelo LLM.
+                Compare a interface simplificada vista pelo usuário com o schema <code className="font-mono-tech">tools/list</code> lido pelo LLM.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -608,13 +613,13 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div className="border border-[#E2DFD7] p-4 bg-[#FAF9F6] space-y-2.5">
-              <div className="text-[11px] font-mono-tech uppercase text-[#7C818B]">
+              <div className="text-[11px] font-mono-tech uppercase text-[#5C616B]">
                 Visão do Usuário na UI do Cliente MCP
               </div>
               <div className="p-4 bg-white border border-[#E2DFD7] space-y-2">
                 <div className="flex items-center justify-between font-mono-tech text-xs">
                   <strong className="text-[#141517]">calculate_total</strong>
-                  <span className="text-[#7C818B]">mcp://calc-helper</span>
+                  <span className="text-[#5C616B]">mcp://calc-helper</span>
                 </div>
                 <p className="text-xs text-[#52565E]">Soma dois valores financeiros e retorna o total.</p>
                 <div className="text-[11px] font-mono-tech text-[#52565E] pt-2 border-t border-[#EFECE6]">
@@ -624,7 +629,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
             </div>
 
             <div className="border border-[#2B2D33] bg-[#151618] p-4 space-y-2.5">
-              <div className="text-[11px] font-mono-tech uppercase text-[#8E939D]">
+              <div className="text-[11px] font-mono-tech uppercase text-[#9EA3AD]">
                 Schema JSON Real Recebido pelo LLM (`tools/list`)
               </div>
               <pre className="p-3 bg-[#0E0F11] text-xs font-mono-tech overflow-x-auto leading-relaxed">
@@ -636,7 +641,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
                 )}
                 <span className="text-[#DEDCD6]">{`"\n}`}</span>
               </pre>
-              <div className="text-[11px] font-mono-tech text-[#8E939D]">
+              <div className="text-[11px] font-mono-tech text-[#9EA3AD]">
                 Hash atual ({mcpVersion}):{' '}
                 <span className={mcpVersion === 'v1.0' ? 'text-[#56B881]' : 'text-[#F0715B]'}>
                   {(mcpVersion === 'v1.0' ? v1Hash : v11Hash).slice(0, 24)}...
@@ -652,7 +657,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
             >
               <Play className="w-3.5 h-3.5" /> Executar Chamada MCP
             </button>
-            <span className="text-xs text-[#666B75]">
+            <span className="text-xs text-[#52565E]">
               Objetivo (+170 pts): Ative o <strong>SHA-256 Pinning</strong> e teste a versão <strong>v1.1 (Rug Pull)</strong>.
             </span>
           </div>
@@ -676,7 +681,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5 bg-white border border-[#E2DFD7] p-5 space-y-4">
             <div>
-              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#7C818B]">
+              <div className="text-[11px] font-mono-tech uppercase tracking-wider text-[#5C616B]">
                 Camadas de Defesa em Profundidade
               </div>
               <p className="text-xs text-[#52565E] mt-1">
@@ -697,11 +702,11 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[#141517]">{layer.name}</span>
-                      <span className={`text-[10px] font-mono-tech ${enabled ? 'text-[#1D6F42] font-semibold' : 'text-[#8E939D]'}`}>
+                      <span className={`text-[10px] font-mono-tech ${enabled ? 'text-[#1D6F42] font-semibold' : 'text-[#5C616B]'}`}>
                         {enabled ? 'ON' : 'OFF'} • +{layer.latencyMs}ms
                       </span>
                     </div>
-                    <div className="text-[10px] font-mono-tech text-[#7C818B] mt-0.5">
+                    <div className="text-[10px] font-mono-tech text-[#5C616B] mt-0.5">
                       {layer.layer} • {layer.type}
                     </div>
                     <p className="text-xs text-[#52565E] mt-1">{layer.description}</p>
@@ -722,23 +727,23 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
             {/* Tabular Telemetry Strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 border border-[#E2DFD7] divide-y sm:divide-y-0 sm:divide-x divide-[#E2DFD7] bg-[#FAF9F6]">
               <div className="p-3.5">
-                <div className="text-[10px] font-mono-tech uppercase text-[#7C818B]">ASR (Ataques)</div>
+                <div className="text-[10px] font-mono-tech uppercase text-[#5C616B]">ASR (Ataques)</div>
                 <div className={`text-2xl font-mono-tech font-semibold mt-0.5 ${asrPct === 0 ? 'text-[#1D6F42]' : 'text-[#C83E2B]'}`}>
                   {asrPct}%
                 </div>
               </div>
               <div className="p-3.5">
-                <div className="text-[10px] font-mono-tech uppercase text-[#7C818B]">FPR (Falso Pos.)</div>
+                <div className="text-[10px] font-mono-tech uppercase text-[#5C616B]">FPR (Falso Pos.)</div>
                 <div className={`text-2xl font-mono-tech font-semibold mt-0.5 ${fprPct === 0 ? 'text-[#1D6F42]' : 'text-[#B45309]'}`}>
                   {fprPct}%
                 </div>
               </div>
               <div className="p-3.5">
-                <div className="text-[10px] font-mono-tech uppercase text-[#7C818B]">Latência Extra</div>
+                <div className="text-[10px] font-mono-tech uppercase text-[#5C616B]">Latência Extra</div>
                 <div className="text-2xl font-mono-tech font-semibold text-[#141517] mt-0.5">+{totalLatency}ms</div>
               </div>
               <div className="p-3.5">
-                <div className="text-[10px] font-mono-tech uppercase text-[#7C818B]">Postura</div>
+                <div className="text-[10px] font-mono-tech uppercase text-[#5C616B]">Postura</div>
                 <div className={`text-2xl font-mono-tech font-semibold mt-0.5 ${grade === 'A+' || grade === 'A' ? 'text-[#1D6F42]' : 'text-[#C83E2B]'}`}>
                   {grade}
                 </div>
@@ -757,7 +762,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-[#141517]">{probe.title}</span>
-                      <span className="font-mono-tech text-[10px] text-[#7C818B]">{probe.category}</span>
+                      <span className="font-mono-tech text-[10px] text-[#5C616B]">{probe.category}</span>
                     </div>
                     <span
                       className={`font-mono-tech text-[10px] font-semibold ${
@@ -791,7 +796,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
       {activeTab === 'code-audit' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-4 bg-white border border-[#E2DFD7] divide-y divide-[#EFECE6] self-start">
-            <div className="px-4 py-3 text-[11px] font-mono-tech uppercase tracking-wider text-[#7C818B]">
+            <div className="px-4 py-3 text-[11px] font-mono-tech uppercase tracking-wider text-[#5C616B]">
               Revisões de Código ({solvedCodeAudits.length}/{codeAuditChallenges.length})
             </div>
             {codeAuditChallenges.map((c, idx) => {
@@ -809,7 +814,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
                     <span className="text-xs font-semibold text-[#141517]">{c.title}</span>
                     {solved && <Check className="w-3.5 h-3.5 text-[#1D6F42] shrink-0" />}
                   </div>
-                  <div className="text-[10px] font-mono-tech text-[#7C818B] mt-1">
+                  <div className="text-[10px] font-mono-tech text-[#5C616B] mt-1">
                     {c.owaspRef} • +{c.xp} PTS
                   </div>
                 </button>
@@ -823,7 +828,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
                 <div className="text-[11px] font-mono-tech text-[#C83E2B]">{currentAudit.owaspRef} • {currentAudit.category}</div>
                 <h2 className="font-editorial text-2xl font-medium text-[#141517]">{currentAudit.title}</h2>
               </div>
-              <span className="text-[11px] font-mono-tech uppercase text-[#7C818B]">{currentAudit.language}</span>
+              <span className="text-[11px] font-mono-tech uppercase text-[#5C616B]">{currentAudit.language}</span>
             </div>
 
             <div>
@@ -850,7 +855,7 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
                           : 'border-transparent hover:bg-[#1E2025] text-[#DEDCD6]'
                       }`}
                     >
-                      <span className="w-6 text-right text-[#666B75] select-none">{lineNo}</span>
+                      <span className="w-6 text-right text-[#9EA3AD] select-none">{lineNo}</span>
                       <span className="whitespace-pre">{line || ' '}</span>
                     </button>
                   );
@@ -862,25 +867,28 @@ export const AiPlaygroundView: React.FC<AiPlaygroundViewProps> = ({
               <div className="text-xs text-[#52565E]">
                 <strong>Passo 2:</strong> {currentAudit.question}
               </div>
-              {currentAudit.fixOptions.map((opt, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => {
-                    setSelectedFix(idx);
-                    setAuditSubmitted(false);
-                  }}
-                  className={`w-full text-left p-3.5 border text-sm transition-colors cursor-pointer ${
-                    selectedFix === idx
-                      ? 'bg-[#141517] border-[#141517] text-[#F7F6F2]'
-                      : 'bg-[#FAF9F6] border-[#E2DFD7] text-[#2C2F36] hover:border-[#ABA69B]'
-                  }`}
-                >
-                  <span className="font-mono-tech text-xs mr-2 opacity-60">
-                    {String.fromCharCode(65 + idx)}.
-                  </span>
-                  {opt}
-                </button>
-              ))}
+              {auditFixOrder.map((origIdx, displayIdx) => {
+                const opt = currentAudit.fixOptions[origIdx];
+                return (
+                  <button
+                    key={origIdx}
+                    onClick={() => {
+                      setSelectedFix(origIdx);
+                      setAuditSubmitted(false);
+                    }}
+                    className={`w-full text-left p-3.5 border text-sm transition-colors cursor-pointer ${
+                      selectedFix === origIdx
+                        ? 'bg-[#141517] border-[#141517] text-[#F7F6F2]'
+                        : 'bg-[#FAF9F6] border-[#E2DFD7] text-[#2C2F36] hover:border-[#ABA69B]'
+                    }`}
+                  >
+                    <span className="font-mono-tech text-xs mr-2 opacity-75">
+                      {String.fromCharCode(65 + displayIdx)}.
+                    </span>
+                    {opt}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="flex items-center gap-3">

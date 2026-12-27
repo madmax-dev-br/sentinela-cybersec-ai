@@ -13,6 +13,7 @@ import {
   getAutocompleteSuggestions,
   VmRuntimeState,
 } from '../utils/vmShellEngine';
+import { FormattedText } from './FormattedText';
 
 interface VmCyberRangeViewProps {
   initialVmId?: string;
@@ -194,7 +195,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
             Máquina Virtual Interativa
           </h1>
           <p className="text-sm text-[#52565E] mt-1">
-            Audite APIs, servidores MCP, modelos Pickle e logs SIEM diretamente no terminal. Suporta pipes (`|`), `grep`, `Tab` e histórico.
+            Audite APIs, servidores MCP, modelos Pickle e logs SIEM diretamente no terminal. Suporta pipes, grep, Tab e histórico.
           </p>
         </div>
 
@@ -221,7 +222,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
             >
               {active && <span className="absolute top-0 inset-x-0 h-[2px] bg-[#C83E2B]" />}
               <div className="flex items-center justify-between text-[11px] font-mono-tech">
-                <span className={active ? 'text-[#C83E2B] font-semibold' : 'text-[#7C818B]'}>
+                <span className={active ? 'text-[#C83E2B] font-semibold' : 'text-[#5C616B]'}>
                   {env.code}
                 </span>
                 <span className="text-[#52565E]">
@@ -231,7 +232,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
               <div className="text-sm font-semibold text-[#141517] mt-1.5 leading-snug">
                 {env.name}
               </div>
-              <div className="text-[11px] text-[#7C818B] mt-1">
+              <div className="text-[11px] text-[#5C616B] mt-1">
                 {env.focus} • {env.difficulty}
               </div>
             </button>
@@ -266,7 +267,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
               <span className="text-[#EAE8E3] font-medium">
                 {vm.username}@{vm.hostname}
               </span>
-              <span className="text-[#7C818B]">{vm.ip}</span>
+              <span className="text-[#9EA3AD]">{vm.ip}</span>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -286,7 +287,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
 
           {/* Quick Command Strip */}
           <div className="px-4 py-2 bg-[#111214] border-b border-[#24262B] flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-mono-tech uppercase text-[#6E737D] mr-1">Atalhos:</span>
+            <span className="text-[10px] font-mono-tech uppercase text-[#9EA3AD] mr-1">Atalhos:</span>
             {vm.quickCommands.map((qc) => (
               <button
                 key={qc.cmd}
@@ -330,7 +331,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
                 spellCheck={false}
                 autoComplete="off"
                 placeholder="Digite um comando (Tab autocompleta, ↑/↓ histórico)..."
-                className="flex-1 bg-transparent text-white outline-none placeholder:text-[#555A64]"
+                className="flex-1 bg-transparent text-white outline-none placeholder:text-[#9EA3AD]"
               />
             </div>
             <div ref={termEndRef} />
@@ -346,7 +347,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
                 className={`pb-3 text-xs font-mono-tech uppercase tracking-wider border-b-2 cursor-pointer ${
                   sideTab === 'missions'
                     ? 'border-[#141517] text-[#141517] font-semibold'
-                    : 'border-transparent text-[#7C818B] hover:text-[#141517]'
+                    : 'border-transparent text-[#5C616B] hover:text-[#141517]'
                 }`}
               >
                 Missões ({vmSolvedCount}/{vm.objectives.length})
@@ -356,13 +357,13 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
                 className={`pb-3 text-xs font-mono-tech uppercase tracking-wider border-b-2 cursor-pointer ${
                   sideTab === 'network'
                     ? 'border-[#141517] text-[#141517] font-semibold'
-                    : 'border-transparent text-[#7C818B] hover:text-[#141517]'
+                    : 'border-transparent text-[#5C616B] hover:text-[#141517]'
                 }`}
               >
                 Topologia ({vm.hosts.length})
               </button>
             </div>
-            <span className="text-[11px] font-mono-tech text-[#7C818B] pb-3">{vm.code}</span>
+            <span className="text-[11px] font-mono-tech text-[#5C616B] pb-3">{vm.code}</span>
           </div>
 
           {sideTab === 'missions' ? (
@@ -390,13 +391,13 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
                           >
                             {done && <Check className="w-3 h-3" />}
                           </span>
-                          <span>{obj.title}</span>
+                          <span><FormattedText text={obj.title} /></span>
                         </div>
-                        <span className="text-[10px] font-mono-tech text-[#7C818B] shrink-0">
+                        <span className="text-[10px] font-mono-tech text-[#5C616B] shrink-0">
                           +{obj.xp} PTS
                         </span>
                       </div>
-                      <p className="text-xs text-[#52565E] pl-6 leading-relaxed">{obj.description}</p>
+                      <p className="text-xs text-[#52565E] pl-6 leading-relaxed"><FormattedText text={obj.description} /></p>
                       <div className="flex items-center gap-3 pl-6 pt-1 text-[11px] font-mono-tech">
                         <button
                           onClick={() => setOpenHintId(openHintId === obj.id ? null : obj.id)}
@@ -414,12 +415,12 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
 
                       {openHintId === obj.id && (
                         <div className="ml-6 p-2.5 bg-[#FAF9F6] border-l-2 border-[#141517] text-[11px] text-[#2C2F36]">
-                          {obj.hint}
+                          <FormattedText text={obj.hint} />
                         </div>
                       )}
                       {openWalkId === obj.id && (
                         <div className="ml-6 p-2.5 bg-[#FDF2F0] border-l-2 border-[#C83E2B] text-[11px] text-[#2C2F36]">
-                          {obj.walkthrough}
+                          <FormattedText text={obj.walkthrough} />
                         </div>
                       )}
                     </div>
@@ -429,7 +430,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
 
               {/* Manual Flag Submit */}
               <div className="pt-3 border-t border-[#E2DFD7] space-y-2">
-                <div className="text-[11px] font-mono-tech text-[#7C818B]">
+                <div className="text-[11px] font-mono-tech text-[#5C616B]">
                   VALIDAÇÃO MANUAL (CAPTURA AUTOMÁTICA ATIVA NO TERMINAL)
                 </div>
                 <div className="flex gap-2">
@@ -459,7 +460,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
                     </span>
                     <span className="font-mono-tech text-xs text-[#C83E2B]">{host.ip}</span>
                   </div>
-                  <div className="text-xs text-[#666B75]">
+                  <div className="text-xs text-[#52565E]">
                     {host.role} — {host.os}
                   </div>
                   <div className="divide-y divide-[#EFECE6] border-t border-[#EFECE6] pt-1">
@@ -469,7 +470,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
                         className="flex items-center justify-between text-xs font-mono-tech py-1.5"
                       >
                         <span className="text-[#141517]">:{p.port} ({p.service})</span>
-                        <span className="text-[#666B75]">{p.version}</span>
+                        <span className="text-[#52565E]">{p.version}</span>
                         <span className={p.status === 'open' ? 'text-[#1D6F42]' : 'text-[#B45309]'}>
                           {p.status.toUpperCase()}
                         </span>
@@ -491,7 +492,7 @@ export const VmCyberRangeView: React.FC<VmCyberRangeViewProps> = ({
               <h3 className="font-editorial text-xl font-medium text-[#141517]">
                 Executar Laboratório Real via Docker Local
               </h3>
-              <button onClick={() => setShowDockerModal(false)} className="text-[#7C818B] hover:text-[#141517] cursor-pointer">
+              <button onClick={() => setShowDockerModal(false)} className="text-[#5C616B] hover:text-[#141517] cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
