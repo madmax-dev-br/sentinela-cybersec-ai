@@ -1,0 +1,28 @@
+title: Tarefa agendada executa programa em pasta gravável
+id: 5d6f1f0a-6c1b-4f57-9a55-0a4f5e7b1c02
+status: test
+description: Tarefa criada para iniciar um programa em pastas nas quais um usuário comum consegue gravar.
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.t1053.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selecao:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains: 'create'
+  pastas:
+    CommandLine|contains:
+      - '\AppData\'
+      - '\Users\Public\'
+      - '\ProgramData\'
+      - '\Windows\Temp\'
+  filtro_vento:
+    ParentImage|endswith: '\AppData\Local\Vento\Application\vento.exe'
+    CommandLine|contains: '\AppData\Local\Vento\Update\vento_update.exe /silencioso"'
+  condition: selecao and pastas and not filtro_vento
+falsepositives:
+  - Outros programas que se instalam no perfil do usuário e criam a própria tarefa de atualização.
+level: medium

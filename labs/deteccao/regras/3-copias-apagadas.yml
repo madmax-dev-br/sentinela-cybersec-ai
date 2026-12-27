@@ -1,0 +1,13 @@
+# Rascunho 3. Falta a parte detection. Escreva do zero.
+title: TODO
+id: TODO
+status: experimental
+description: TODO
+tags:
+  - attack.impact
+logsource:
+  category: process_creation
+  product: windows
+falsepositives:
+  - TODO
+level: high

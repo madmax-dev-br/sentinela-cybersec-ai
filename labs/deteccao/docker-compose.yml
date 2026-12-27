@@ -1,0 +1,11 @@
+services:
+  deteccao:
+    build: .
+    container_name: sentinela-deteccao
+    init: true
+    # Sem rede: as regras são testadas contra eventos gravados.
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./regras:/regras:ro

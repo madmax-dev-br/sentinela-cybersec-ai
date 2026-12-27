@@ -1,0 +1,20 @@
+# Rascunho 1. Detecta os ataques, mas também a rotina inteira. Troque a lógica.
+title: Interpretador iniciado
+id: 5d6f1f0a-6c1b-4f57-9a55-0a4f5e7b1c01
+status: experimental
+description: TODO
+tags:
+  - attack.execution
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selecao:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\wscript.exe'
+  condition: selecao
+falsepositives:
+  - TODO
+level: medium

@@ -1,0 +1,17 @@
+# Rascunho 2. Só reconhece o nome de um arquivo. Troque a lógica.
+title: Tarefa agendada com atualiza.exe
+id: 5d6f1f0a-6c1b-4f57-9a55-0a4f5e7b1c02
+status: experimental
+description: TODO
+tags:
+  - attack.persistence
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selecao:
+    CommandLine|contains: 'atualiza.exe'
+  condition: selecao
+falsepositives:
+  - TODO
+level: medium

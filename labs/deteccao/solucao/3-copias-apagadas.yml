@@ -1,0 +1,31 @@
+title: Cópias de sombra ou recuperação do sistema destruídas
+id: 5d6f1f0a-6c1b-4f57-9a55-0a4f5e7b1c03
+status: test
+description: Comandos que apagam cópias de sombra, catálogo de backup ou o modo de recuperação, comuns antes da cifragem por ransomware.
+tags:
+  - attack.impact
+  - attack.t1490
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  sel_vssadmin:
+    Image|endswith: '\vssadmin.exe'
+    CommandLine|contains|all: ['delete', 'shadows']
+  sel_wmic:
+    Image|endswith: '\wmic.exe'
+    CommandLine|contains|all: ['shadowcopy', 'delete']
+  sel_wbadmin:
+    Image|endswith: '\wbadmin.exe'
+    CommandLine|contains: 'delete'
+  sel_bcdedit:
+    Image|endswith: '\bcdedit.exe'
+    CommandLine|contains|all: ['recoveryenabled', 'no']
+  filtro_cofre:
+    ParentImage: 'C:\Program Files\CofreBackup\agente.exe'
+    CommandLine: 'vssadmin.exe delete shadows /for=D: /oldest /quiet'
+  condition: 1 of sel_* and not filtro_cofre
+falsepositives:
+  - Rotina do CofreBackup que remove só a cópia mais antiga do volume D (já filtrada pelo comando exato).
+  - Manutenção manual pela equipe de TI. Deve existir um chamado.
+level: critical

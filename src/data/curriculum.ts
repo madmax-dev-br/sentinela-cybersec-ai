@@ -4,6 +4,7 @@ import { curriculumPart2 } from './curriculumPart2';
 import { identityModule } from './curriculumIdentity';
 import { endpointModule } from './curriculumEndpoint';
 import { vulnModule } from './curriculumVuln';
+import { socModule } from './curriculumSoc';
 import { ethicsModule } from './curriculumEthics';
 import { systemsModule } from './curriculumSystems';
 import { networkModule } from './curriculumNetworks';
@@ -25,6 +26,7 @@ export const courseModules: CourseModule[] = [
   identityModule,
   endpointModule,
   vulnModule,
+  socModule,
 ];
 
 export const allLessons: (Lesson & { moduleId: string; moduleNumber: string; moduleTitle: string })[] =
