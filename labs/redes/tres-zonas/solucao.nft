@@ -1,0 +1,26 @@
+#!/usr/sbin/nft -f
+# Uma solução possível. Tente resolver antes de abrir.
+flush ruleset
+
+table inet filtro {
+  chain encaminhar {
+    type filter hook forward priority filter; policy drop;
+
+    # Respostas de conexões já permitidas.
+    ct state established,related accept
+    ct state invalid drop
+
+    # 1. Qualquer origem acessa o site.
+    ip daddr 10.10.1.10 tcp dport 443 accept
+    # 2. O site consulta o banco.
+    iifname "dmz" oifname "dad" ip saddr 10.10.1.10 ip daddr 10.10.3.10 tcp dport 5432 accept
+    # 3. Usuários navegam.
+    iifname "usr" oifname "ext" tcp dport 443 accept
+    # 4. Só a máquina de administração usa SSH.
+    iifname "usr" ip saddr 10.10.2.20 ip daddr { 10.10.1.10, 10.10.3.10 } tcp dport 22 accept
+
+    # O que sobrou é registrado e bloqueado pela política.
+    limit rate 5/minute log prefix "bloqueado: "
+    counter
+  }
+}

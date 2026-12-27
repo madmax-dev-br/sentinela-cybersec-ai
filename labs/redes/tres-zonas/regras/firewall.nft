@@ -1,0 +1,13 @@
+#!/usr/sbin/nft -f
+# Interfaces: ext (internet), dmz (web), usr (usuários), dad (dados)
+flush ruleset
+
+table inet filtro {
+  chain encaminhar {
+    # Ponto de partida: tudo passa. Troque a política e libere só o necessário.
+    type filter hook forward priority filter; policy accept;
+
+    # Exemplo de regra, desativada:
+    # iifname "usr" oifname "dmz" ip daddr 10.10.1.10 tcp dport 443 accept
+  }
+}

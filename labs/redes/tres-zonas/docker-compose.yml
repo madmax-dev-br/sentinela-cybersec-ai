@@ -1,0 +1,15 @@
+services:
+  zonas:
+    build: .
+    image: sentinela-lab-zonas
+    container_name: sentinela-zonas
+    init: true
+    # Sem rede externa: as quatro redes existem só dentro do container.
+    network_mode: none
+    cap_add: [NET_ADMIN, SYS_ADMIN]
+    volumes:
+      - ./regras:/regras:ro
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/pronto"]
+      interval: 1s
+      retries: 30
