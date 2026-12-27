@@ -2,8 +2,10 @@ import { CourseModule, Lesson } from '../types/course';
 import { curriculumPart1 } from './curriculumPart1';
 import { curriculumPart2 } from './curriculumPart2';
 import { identityModule } from './curriculumIdentity';
+import { ethicsModule } from './curriculumEthics';
 
 export const courseModules: CourseModule[] = [
+  ethicsModule,
   ...curriculumPart1,
   ...curriculumPart2,
   identityModule,

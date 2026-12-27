@@ -92,6 +92,22 @@ export interface LessonLab {
   safety: string;
 }
 
+/** Laboratório que roda no próprio site: uma decisão por item, com correção comentada. */
+export interface BrowserLab {
+  /** Também é a chave de conclusão em `solvedPlaygrounds`. */
+  id: string;
+  label: string;
+  title: string;
+  minutes: number;
+  goal: string;
+  passCount: number;
+  /** Mantém a ordem das opções quando elas são as mesmas em todos os itens. */
+  fixedOrder?: boolean;
+  /** Título do documento montado com as respostas certas, oferecido depois da aprovação. */
+  document?: string;
+  items: { title: string; prompt: string; options: string[]; correctIndex: number; explanation: string }[];
+}
+
 export interface LessonSource {
   title: string;
   url: string;
@@ -113,6 +129,7 @@ export interface Lesson {
   workedExample?: WorkedExample;
   commonErrors?: { error: string; consequence: string; detection: string }[];
   lab?: LessonLab;
+  browserLab?: BrowserLab;
   /** Data da última revisão técnica (AAAA-MM-DD). */
   reviewedAt?: string;
   sources: LessonSource[];

@@ -33,6 +33,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
   };
 
   const domains = [
+    { label: 'Ética, Autorização & Lei', pct: calcDomainPct(['mod-12']) },
     { label: 'Zero Trust, Redes & PQC', pct: calcDomainPct(['mod-01', 'mod-02']) },
     { label: 'Identidade & Active Directory', pct: Math.round((calcDomainPct(['mod-11']) / 75) * 100) },
     {
@@ -86,7 +87,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
               onClick={() => onNavigate('curriculum', nextLesson.id)}
               className="px-5 py-2.5 bg-[#141517] hover:bg-[#2A2C30] text-[#F7F6F2] text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
-              {progress.completedLessons.length > 0 ? 'Continuar leitura' : 'Começar pelo Módulo 01'}
+              {progress.completedLessons.length > 0 ? 'Continuar leitura' : `Começar pelo Módulo ${nextLesson.moduleNumber}`}
               <ArrowRight className="w-4 h-4" />
             </button>
             <button

@@ -83,7 +83,7 @@ export function App() {
   const handleSolvePlayground = (id: string, xp: number) => {
     setProgress((prev) => {
       if (prev.solvedPlaygrounds.includes(id)) return prev;
-      showToast(`Laboratório de IA concluído (+${xp} pts)`);
+      showToast(`Laboratório concluído (+${xp} pts)`);
       return {
         ...prev,
         solvedPlaygrounds: [...prev.solvedPlaygrounds, id],
@@ -271,6 +271,7 @@ export function App() {
             progress={progress}
             onCompleteLesson={handleCompleteLesson}
             onSolveLessonCheck={handleSolveLessonCheck}
+            onSolveLab={handleSolvePlayground}
             onNavigate={handleNavigate}
           />
         )}

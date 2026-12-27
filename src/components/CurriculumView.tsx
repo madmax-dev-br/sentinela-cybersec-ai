@@ -18,7 +18,7 @@ import {
 } from '../data/curriculum';
 import { NavSection, UserProgress } from '../types/course';
 import { FormattedText } from './FormattedText';
-import { CommonErrors, LabGuide, LessonQuiz, SequenceDiagramView, WorkedExampleView } from './LessonBlocks';
+import { BrowserLabView, CommonErrors, LabGuide, LessonQuiz, SequenceDiagramView, WorkedExampleView } from './LessonBlocks';
 import { shuffleIndices } from '../utils/quiz';
 
 interface CurriculumViewProps {
@@ -26,6 +26,7 @@ interface CurriculumViewProps {
   progress: UserProgress;
   onCompleteLesson: (lessonId: string) => void;
   onSolveLessonCheck: (lessonId: string) => void;
+  onSolveLab: (id: string, xp: number) => void;
   onNavigate: (section: NavSection, payload?: string) => void;
 }
 
@@ -34,6 +35,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
   progress,
   onCompleteLesson,
   onSolveLessonCheck,
+  onSolveLab,
   onNavigate,
 }) => {
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(initialLessonId || null);
@@ -235,7 +237,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                               key={cIdx}
                               className={`px-4 py-3 align-top ${
                                 cIdx === 0
-                                  ? 'font-semibold text-[#141517] whitespace-nowrap'
+                                  ? 'font-semibold text-[#141517] min-w-32 sm:whitespace-nowrap'
                                   : 'text-[#3F434B]'
                               }`}
                             >
@@ -375,6 +377,14 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
         </section>
 
         {lesson.lab && <LabGuide lab={lesson.lab} />}
+        {lesson.browserLab && (
+          <BrowserLabView
+            key={lesson.browserLab.id}
+            lab={lesson.browserLab}
+            solved={progress.solvedPlaygrounds.includes(lesson.browserLab.id)}
+            onSolve={onSolveLab}
+          />
+        )}
 
         {/* Inline Verification Exercise */}
         {lesson.extraChecks ? (

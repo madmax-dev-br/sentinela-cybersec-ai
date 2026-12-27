@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, RotateCcw } from 'lucide-react';
-import { LessonCheck, LessonLab, SequenceDiagram, WorkedExample } from '../types/course';
+import { BrowserLab, LessonCheck, LessonLab, SequenceDiagram, WorkedExample } from '../types/course';
 import { shuffleIndices } from '../utils/quiz';
 import { FormattedText } from './FormattedText';
 
@@ -192,6 +192,146 @@ export const LabGuide: React.FC<{ lab: LessonLab }> = ({ lab }) => (
     </a>
   </section>
 );
+
+const LAB_XP = 120;
+
+export const BrowserLabView: React.FC<{ lab: BrowserLab; solved: boolean; onSolve: (id: string, xp: number) => void }> = ({
+  lab,
+  solved,
+  onSolve,
+}) => {
+  const newOrders = () =>
+    lab.items.map((it) => (lab.fixedOrder ? it.options.map((_, i) => i) : shuffleIndices(it.options.length)));
+  const [orders, setOrders] = useState(newOrders);
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const total = lab.items.length;
+  const answered = Object.keys(answers).length;
+  const correct = lab.items.filter((it, i) => answers[i] === it.correctIndex).length;
+  const passed = correct >= lab.passCount;
+  const documentText = lab.document
+    ? `${lab.document}\n\n${lab.items.map((it, i) => `${i + 1}. ${it.title}\n${it.options[it.correctIndex]}`).join('\n\n')}\n`
+    : '';
+
+  const submit = () => {
+    setSubmitted(true);
+    if (passed) onSolve(lab.id, LAB_XP);
+  };
+  const retry = () => {
+    setOrders(newOrders());
+    setAnswers({});
+    setSubmitted(false);
+    setCopied(false);
+  };
+
+  return (
+    <section className="bg-white border border-[#D4D0C5] p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] pb-3 text-[11px] font-mono-tech uppercase">
+        <span className="tracking-[0.14em] text-[#C83E2B] font-semibold">Laboratório {lab.label}</span>
+        <span className="text-[#5C616B]">
+          {lab.minutes} min • no navegador • acerte {lab.passCount} de {total} (+{LAB_XP} pts)
+          {solved && <strong className="text-[#1D6F42] ml-2">CONCLUÍDO</strong>}
+        </span>
+      </div>
+      <h2 className="font-editorial text-2xl font-medium text-[#141517]">{lab.title}</h2>
+      <p className="text-sm text-[#2C2F36] leading-relaxed">
+        <FormattedText text={lab.goal} />
+      </p>
+
+      {lab.items.map((it, qi) => {
+        const right = answers[qi] === it.correctIndex;
+        return (
+          <fieldset key={it.title} className="space-y-2.5 pt-5 border-t border-[#EFECE6]" disabled={submitted}>
+            <legend className="sr-only">{it.title}</legend>
+            <p className="text-sm text-[#141517] leading-relaxed">
+              <strong className="block text-[15px] mb-1">
+                {qi + 1}. {it.title}
+              </strong>
+              <FormattedText text={it.prompt} />
+            </p>
+            <div className={lab.fixedOrder ? 'grid grid-cols-1 sm:grid-cols-3 gap-2' : 'space-y-2'}>
+              {orders[qi].map((orig) => {
+                const picked = answers[qi] === orig;
+                let cls = picked
+                  ? 'bg-[#141517] border-[#141517] text-[#F7F6F2]'
+                  : 'bg-[#FAF9F6] border-[#E2DFD7] text-[#2C2F36] hover:border-[#ABA69B]';
+                if (submitted) {
+                  if (orig === it.correctIndex) cls = 'bg-[#EFF8F2] border-[#1D6F42] text-[#141517]';
+                  else if (picked) cls = 'bg-[#FDF2F0] border-[#C83E2B] text-[#141517]';
+                  else cls = 'bg-[#FAF9F6] border-[#E2DFD7] text-[#2C2F36]';
+                }
+                return (
+                  <button
+                    key={orig}
+                    type="button"
+                    aria-pressed={picked}
+                    onClick={() => setAnswers((prev) => ({ ...prev, [qi]: orig }))}
+                    className={`w-full text-left p-3 border text-sm transition-colors cursor-pointer disabled:cursor-default ${cls}`}
+                  >
+                    <FormattedText text={it.options[orig]} />
+                  </button>
+                );
+              })}
+            </div>
+            {submitted && (
+              <p className="text-sm text-[#2C2F36] p-3 bg-[#FAF9F6] border border-[#E2DFD7] leading-relaxed">
+                <strong>{right ? 'Correto. ' : 'Incorreto. '}</strong>
+                <FormattedText text={it.explanation} />
+              </p>
+            )}
+          </fieldset>
+        );
+      })}
+
+      {!submitted ? (
+        <button
+          type="button"
+          onClick={submit}
+          disabled={answered < total}
+          className="px-4 py-2 bg-[#141517] hover:bg-[#2A2C30] disabled:opacity-35 text-[#F7F6F2] text-xs font-mono-tech uppercase tracking-wider cursor-pointer"
+        >
+          Conferir laboratório ({answered}/{total})
+        </button>
+      ) : (
+        <div className="flex flex-wrap items-center gap-4" role="status">
+          <span className={`text-sm font-semibold ${passed ? 'text-[#1D6F42]' : 'text-[#C83E2B]'}`}>
+            {correct} de {total} acertos. {passed ? 'Laboratório concluído.' : `Faltou chegar a ${lab.passCount}.`}
+          </span>
+          <button
+            type="button"
+            onClick={retry}
+            className="px-4 py-2 bg-white border border-[#D4D0C5] hover:bg-[#EFECE6] text-[#141517] text-xs font-mono-tech uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Refazer laboratório
+          </button>
+        </div>
+      )}
+
+      {submitted && passed && lab.document && (
+        <div className="space-y-3 pt-5 border-t border-[#EFECE6]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-[15px] font-semibold text-[#141517]">Documento montado</h3>
+            <button
+              type="button"
+              onClick={() => navigator.clipboard?.writeText(documentText).then(() => setCopied(true), () => setCopied(false))}
+              className="px-4 py-2 bg-white border border-[#D4D0C5] hover:bg-[#EFECE6] text-[#141517] text-xs font-mono-tech uppercase tracking-wider cursor-pointer"
+            >
+              {copied ? 'Copiado' : 'Copiar'}
+            </button>
+          </div>
+          <pre className="p-4 bg-[#FAF9F6] border border-[#E2DFD7] text-xs font-mono-tech text-[#2C2F36] whitespace-pre-wrap leading-relaxed">
+            {documentText}
+          </pre>
+          <p className="text-xs text-[#52565E] leading-relaxed">
+            Modelo para estudo. Em um trabalho real, o contrato e as regras passam pelo jurídico das duas partes.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+};
 
 export const LessonQuiz: React.FC<{ questions: LessonCheck[]; solved: boolean; onPass: () => void }> = ({
   questions,
