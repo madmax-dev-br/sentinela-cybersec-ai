@@ -1,0 +1,18 @@
+services:
+  aegis-lab-vm:
+    build: .
+    container_name: aegis-cyber-lab
+    ports:
+      - "127.0.0.1:8888:8888"
+    read_only: false
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - aegis-isolated
+
+networks:
+  aegis-isolated:
+    driver: bridge
+    internal: true

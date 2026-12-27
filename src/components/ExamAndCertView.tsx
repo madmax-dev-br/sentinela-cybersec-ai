@@ -1,0 +1,365 @@
+import React, { useState, useEffect } from 'react';
+import { Clock, Play, RotateCcw, Printer, Check, X } from 'lucide-react';
+import { examQuestions } from '../data/examAndChecklistData';
+
+interface ExamAndCertViewProps {
+  bestScore: number | null;
+  studentName: string;
+  onUpdateStudentName: (name: string) => void;
+  onFinishExam: (scorePct: number) => void;
+}
+
+export const ExamAndCertView: React.FC<ExamAndCertViewProps> = ({
+  bestScore,
+  studentName,
+  onUpdateStudentName,
+  onFinishExam,
+}) => {
+  const [phase, setPhase] = useState<'intro' | 'running' | 'results' | 'certificate'>('intro');
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [secondsLeft, setSecondsLeft] = useState(25 * 60);
+
+  useEffect(() => {
+    if (phase !== 'running') return;
+    const timer = setInterval(() => {
+      setSecondsLeft((s) => {
+        if (s <= 1) {
+          clearInterval(timer);
+          finalizeExam();
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [phase, answers]);
+
+  const startExam = () => {
+    setAnswers({});
+    setCurrentIdx(0);
+    setSecondsLeft(25 * 60);
+    setPhase('running');
+  };
+
+  const finalizeExam = () => {
+    const correct = examQuestions.filter((q) => answers[q.id] === q.correctIndex).length;
+    const pct = Math.round((correct / examQuestions.length) * 100);
+    onFinishExam(pct);
+    setPhase('results');
+  };
+
+  const formatClock = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  const correctCount = examQuestions.filter((q) => answers[q.id] === q.correctIndex).length;
+  const scorePct = Math.round((correctCount / examQuestions.length) * 100);
+  const effectiveBest = Math.max(bestScore ?? 0, phase === 'results' ? scorePct : 0);
+
+  if (phase === 'certificate') {
+    const todayStr = new Date().toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
+    return (
+      <div className="max-w-4xl mx-auto space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 no-print">
+          <button
+            onClick={() => setPhase('intro')}
+            className="px-4 py-2 bg-white border border-[#D4D0C5] text-xs font-mono-tech text-[#141517] cursor-pointer"
+          >
+            ← VOLTAR AO EXAME
+          </button>
+          <div className="flex items-center gap-2">
+            <input
+              value={studentName}
+              onChange={(e) => onUpdateStudentName(e.target.value)}
+              placeholder="Seu Nome Completo"
+              className="bg-white border border-[#D4D0C5] px-3 py-2 text-sm text-[#141517]"
+            />
+            <button
+              onClick={() => window.print()}
+              className="px-4 py-2 bg-[#141517] text-[#F7F6F2] text-xs font-mono-tech inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" /> IMPRIMIR / PDF
+            </button>
+          </div>
+        </div>
+
+        {/* Classic Museum-Grade Typographic Certificate */}
+        <div className="bg-white border-2 border-[#141517] p-3">
+          <div className="border border-[#C9C5BA] p-10 sm:p-16 text-center space-y-7">
+            <div className="text-[11px] font-mono-tech uppercase tracking-[0.28em] text-[#C83E2B]">
+              SENTINELA • FORMAÇÃO EM SEGURANÇA DIGITAL & IA
+            </div>
+            <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#141517] tracking-tight">
+              Certificado de Conclusão
+            </h1>
+            <p className="text-sm text-[#52565E]">Certificamos que</p>
+            <div className="font-editorial italic text-3xl sm:text-4xl text-[#141517] py-3 border-y border-[#E2DFD7] max-w-xl mx-auto">
+              {studentName || 'Especialista em Cibersegurança'}
+            </div>
+            <p className="text-sm text-[#3F434B] max-w-2xl mx-auto leading-relaxed">
+              completou com aprovação o programa integral de <strong>Cibersegurança Moderna & Segurança de IA</strong>,
+              abrangendo Zero Trust, Criptografia Pós-Quântica (NIST PQC), AppSec/APIs, Cloud/Kubernetes, OWASP LLM Top 10 (2025),
+              Prompt Injection, Segurança de RAG, Agentes Autônomos & Protocolo MCP, MLOps Supply Chain e Resposta a Incidentes SOC.
+            </p>
+            <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto pt-4 border-t border-[#E2DFD7] text-xs font-mono-tech">
+              <div>
+                <div className="text-[#7C818B] text-[10px]">APROVEITAMENTO</div>
+                <div className="text-base font-semibold text-[#1D6F42] mt-1">{effectiveBest}%</div>
+              </div>
+              <div>
+                <div className="text-[#7C818B] text-[10px]">DATA DE EMISSÃO</div>
+                <div className="text-xs font-semibold text-[#141517] mt-1.5">{todayStr}</div>
+              </div>
+              <div>
+                <div className="text-[#7C818B] text-[10px]">REGISTRO</div>
+                <div className="text-xs font-semibold text-[#141517] mt-1.5">SNT-AI-2026</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === 'intro') {
+    return (
+      <div className="max-w-3xl mx-auto">
+        <div className="bg-white border border-[#E2DFD7] p-8 sm:p-10 space-y-6">
+          <div className="text-[11px] font-mono-tech uppercase tracking-[0.14em] text-[#C83E2B] font-medium">
+            Avaliação Técnica Final
+          </div>
+          <div>
+            <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#141517]">
+              Exame de Certificação em Cibersegurança & IA
+            </h1>
+            <p className="text-sm text-[#52565E] mt-2 leading-relaxed">
+              20 questões baseadas em incidentes e decisões reais de engenharia (AppSec, PQC, Cloud, OWASP LLM 2025,
+              EchoLeak, MCP, Pickle/Safetensors e SOC). Nota mínima de aprovação: <strong className="text-[#141517]">75%</strong>.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 border border-[#E2DFD7] divide-x divide-[#E2DFD7] bg-[#FAF9F6] text-center">
+            <div className="p-4">
+              <div className="text-xl font-mono-tech font-semibold text-[#141517]">{examQuestions.length}</div>
+              <div className="text-[11px] font-mono-tech text-[#7C818B] mt-0.5">QUESTÕES</div>
+            </div>
+            <div className="p-4">
+              <div className="text-xl font-mono-tech font-semibold text-[#141517]">25 min</div>
+              <div className="text-[11px] font-mono-tech text-[#7C818B] mt-0.5">TEMPO</div>
+            </div>
+            <div className="p-4">
+              <div className="text-xl font-mono-tech font-semibold text-[#1D6F42]">
+                {bestScore !== null ? `${bestScore}%` : '—'}
+              </div>
+              <div className="text-[11px] font-mono-tech text-[#7C818B] mt-0.5">MELHOR NOTA</div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3 pt-2">
+            <button
+              onClick={startExam}
+              className="px-6 py-2.5 bg-[#141517] hover:bg-[#2A2C30] text-[#F7F6F2] text-xs font-mono-tech uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5" /> Iniciar Exame
+            </button>
+            {bestScore !== null && bestScore >= 75 && (
+              <button
+                onClick={() => setPhase('certificate')}
+                className="px-5 py-2.5 bg-[#EFF8F2] border border-[#1D6F42] text-[#1D6F42] text-xs font-mono-tech uppercase tracking-wider cursor-pointer"
+              >
+                Visualizar Certificado
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === 'running') {
+    const q = examQuestions[currentIdx];
+    const answeredCount = Object.keys(answers).length;
+    return (
+      <div className="max-w-3xl mx-auto space-y-5">
+        <div className="bg-white border border-[#E2DFD7] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs font-mono-tech text-[#52565E]">
+            QUESTÃO <strong className="text-[#141517]">{currentIdx + 1}</strong> / {examQuestions.length} • RESPONDIDAS: {answeredCount}
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 font-mono-tech text-xs font-semibold text-[#C83E2B]">
+              <Clock className="w-3.5 h-3.5" /> {formatClock(secondsLeft)}
+            </span>
+            <button
+              onClick={finalizeExam}
+              className="px-3.5 py-1.5 bg-[#141517] text-[#F7F6F2] text-xs font-mono-tech cursor-pointer"
+            >
+              ENTREGAR
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-1">
+          {examQuestions.map((item, idx) => (
+            <button
+              key={item.id}
+              onClick={() => setCurrentIdx(idx)}
+              className={`w-8 h-8 font-mono-tech text-xs border cursor-pointer ${
+                idx === currentIdx
+                  ? 'bg-[#141517] text-[#F7F6F2] border-[#141517]'
+                  : answers[item.id] !== undefined
+                  ? 'bg-[#EFECE6] text-[#141517] border-[#C9C5BA]'
+                  : 'bg-white text-[#7C818B] border-[#E2DFD7]'
+              }`}
+            >
+              {idx + 1}
+            </button>
+          ))}
+        </div>
+
+        <div className="bg-white border border-[#E2DFD7] p-6 sm:p-8 space-y-5">
+          <div className="text-[11px] font-mono-tech uppercase text-[#7C818B]">
+            {q.domain} • {q.difficulty}
+          </div>
+
+          {q.scenario && (
+            <div className="p-4 bg-[#FAF9F6] border-l-2 border-[#C83E2B] text-sm text-[#2C2F36] leading-relaxed">
+              <strong className="font-mono-tech text-[11px] uppercase text-[#C83E2B] block mb-1">Cenário</strong>
+              {q.scenario}
+            </div>
+          )}
+
+          <h2 className="font-editorial text-2xl font-medium text-[#141517] leading-snug">{q.question}</h2>
+
+          <div className="space-y-2">
+            {q.options.map((opt, idx) => {
+              const selected = answers[q.id] === idx;
+              return (
+                <button
+                  key={idx}
+                  onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: idx }))}
+                  className={`w-full text-left p-4 border text-sm transition-colors cursor-pointer ${
+                    selected
+                      ? 'bg-[#141517] border-[#141517] text-[#F7F6F2]'
+                      : 'bg-[#FAF9F6] border-[#E2DFD7] text-[#2C2F36] hover:border-[#ABA69B]'
+                  }`}
+                >
+                  <span className="font-mono-tech text-xs mr-2.5 opacity-60">
+                    {String.fromCharCode(65 + idx)}.
+                  </span>
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-between pt-3 border-t border-[#EFECE6]">
+            <button
+              onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+              disabled={currentIdx === 0}
+              className="px-4 py-2 bg-white border border-[#D4D0C5] disabled:opacity-35 text-xs font-mono-tech cursor-pointer"
+            >
+              ← ANTERIOR
+            </button>
+            {currentIdx < examQuestions.length - 1 ? (
+              <button
+                onClick={() => setCurrentIdx((i) => i + 1)}
+                className="px-5 py-2 bg-[#141517] text-[#F7F6F2] text-xs font-mono-tech cursor-pointer"
+              >
+                PRÓXIMA →
+              </button>
+            ) : (
+              <button
+                onClick={finalizeExam}
+                className="px-5 py-2 bg-[#C83E2B] text-white text-xs font-mono-tech cursor-pointer"
+              >
+                FINALIZAR E CORRIGIR
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const passed = scorePct >= 75;
+  return (
+    <div className="max-w-3xl mx-auto space-y-6">
+      <div
+        className={`p-7 border border-l-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white ${
+          passed ? 'border-[#E2DFD7] border-l-[#1D6F42]' : 'border-[#E2DFD7] border-l-[#C83E2B]'
+        }`}
+      >
+        <div>
+          <div className="text-[11px] font-mono-tech uppercase text-[#7C818B]">Resultado Final</div>
+          <h2 className="font-editorial text-3xl font-medium text-[#141517] mt-1">
+            {scorePct}% ({correctCount} de {examQuestions.length} acertos)
+          </h2>
+          <p className="text-sm text-[#52565E] mt-1">
+            {passed
+              ? 'Aprovado. Seu certificado de conclusão está liberado.'
+              : 'Nota abaixo de 75%. Revise o gabarito comentado abaixo e tente novamente.'}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {passed && (
+            <button
+              onClick={() => setPhase('certificate')}
+              className="px-5 py-2.5 bg-[#1D6F42] text-white text-xs font-mono-tech uppercase cursor-pointer"
+            >
+              Emitir Certificado
+            </button>
+          )}
+          <button
+            onClick={startExam}
+            className="px-4 py-2.5 bg-white border border-[#D4D0C5] text-xs font-mono-tech inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> REFAZER
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="font-editorial text-2xl font-medium text-[#141517]">Gabarito Comentado</h3>
+        {examQuestions.map((q, idx) => {
+          const userAns = answers[q.id];
+          const ok = userAns === q.correctIndex;
+          return (
+            <div key={q.id} className="p-5 bg-white border border-[#E2DFD7] space-y-2">
+              <div className="flex items-start justify-between gap-3">
+                <div className="text-sm font-semibold text-[#141517]">
+                  {idx + 1}. {q.question}
+                </div>
+                {ok ? (
+                  <Check className="w-4 h-4 text-[#1D6F42] shrink-0" />
+                ) : (
+                  <X className="w-4 h-4 text-[#C83E2B] shrink-0" />
+                )}
+              </div>
+              <div className="text-xs text-[#52565E]">
+                Sua resposta:{' '}
+                <strong className={ok ? 'text-[#1D6F42]' : 'text-[#C83E2B]'}>
+                  {userAns !== undefined ? q.options[userAns] : '(em branco)'}
+                </strong>
+              </div>
+              {!ok && (
+                <div className="text-xs text-[#1D6F42]">
+                  Correta: <strong>{q.options[q.correctIndex]}</strong>
+                </div>
+              )}
+              <p className="text-xs text-[#3F434B] bg-[#FAF9F6] p-3 border border-[#EFECE6] leading-relaxed">
+                {q.explanation}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
