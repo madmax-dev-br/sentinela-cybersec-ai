@@ -1,7 +1,6 @@
 services:
   zonas:
     build: .
-    image: sentinela-lab-zonas
     container_name: sentinela-zonas
     init: true
     # Sem rede externa: as quatro redes existem só dentro do container.

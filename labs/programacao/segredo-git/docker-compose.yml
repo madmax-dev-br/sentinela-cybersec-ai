@@ -1,7 +1,6 @@
 services:
   segredo:
     build: .
-    image: sentinela-lab-segredo
     container_name: sentinela-segredo
     init: true
     # Sem rede externa: o serviço e o servidor Git existem só dentro do container.

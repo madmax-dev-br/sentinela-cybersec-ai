@@ -1,7 +1,6 @@
 services:
   dc:
     build: .
-    image: sentinela-lab-ad
     container_name: sentinela-ad
     hostname: dc1
     # Sem rede: o domínio só existe dentro do container.

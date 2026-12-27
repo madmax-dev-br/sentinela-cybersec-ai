@@ -1,7 +1,6 @@
 services:
   oidc:
     build: .
-    image: sentinela-lab-oidc
     container_name: sentinela-oidc
     ports:
       # Só este computador acessa o laboratório.

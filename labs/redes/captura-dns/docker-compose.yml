@@ -1,7 +1,6 @@
 services:
   captura:
     build: .
-    image: sentinela-lab-captura
     container_name: sentinela-captura
     # Sem rede: a análise usa só o arquivo.
     network_mode: none
