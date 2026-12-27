@@ -1,0 +1,84 @@
+{
+  "resource": {
+    "aws_iam_role": {
+      "app_loja": {
+        "name": "app-loja",
+        "assume_role_policy": "${file(\"${path.module}/politicas/confianca-ec2.json\")}"
+      },
+      "publicador": {
+        "name": "publicador",
+        "assume_role_policy": "${file(\"${path.module}/politicas/confianca-publicador.json\")}"
+      },
+      "funcao_capas": {
+        "name": "funcao-capas",
+        "assume_role_policy": "${file(\"${path.module}/politicas/confianca-lambda.json\")}"
+      },
+      "backup": {
+        "name": "backup",
+        "assume_role_policy": "${file(\"${path.module}/politicas/confianca-ec2.json\")}"
+      },
+      "suporte": {
+        "name": "suporte",
+        "assume_role_policy": "${file(\"${path.module}/politicas/confianca-equipe.json\")}"
+      },
+      "auditoria": {
+        "name": "auditoria",
+        "assume_role_policy": "${file(\"${path.module}/politicas/confianca-auditoria.json\")}"
+      },
+      "administracao": {
+        "name": "administracao",
+        "assume_role_policy": "${file(\"${path.module}/politicas/confianca-equipe.json\")}"
+      }
+    },
+    "aws_iam_role_policy": {
+      "app_loja": {
+        "name": "app-loja",
+        "role": "${aws_iam_role.app_loja.name}",
+        "policy": "${file(\"${path.module}/politicas/app-loja.json\")}"
+      },
+      "publicador": {
+        "name": "publicador",
+        "role": "${aws_iam_role.publicador.name}",
+        "policy": "${file(\"${path.module}/politicas/publicador.json\")}"
+      },
+      "funcao_capas": {
+        "name": "funcao-capas",
+        "role": "${aws_iam_role.funcao_capas.name}",
+        "policy": "${file(\"${path.module}/politicas/funcao-capas.json\")}"
+      },
+      "suporte": {
+        "name": "suporte",
+        "role": "${aws_iam_role.suporte.name}",
+        "policy": "${file(\"${path.module}/politicas/suporte.json\")}"
+      },
+      "auditoria": {
+        "name": "auditoria",
+        "role": "${aws_iam_role.auditoria.name}",
+        "policy": "${file(\"${path.module}/politicas/auditoria.json\")}"
+      },
+      "administracao": {
+        "name": "administracao",
+        "role": "${aws_iam_role.administracao.name}",
+        "policy": "${file(\"${path.module}/politicas/administracao.json\")}"
+      }
+    },
+    "aws_iam_user": {
+      "backup_antigo": {
+        "name": "backup-antigo"
+      }
+    },
+    "aws_iam_user_policy": {
+      "backup_antigo": {
+        "name": "backup-antigo",
+        "user": "${aws_iam_user.backup_antigo.name}",
+        "policy": "${file(\"${path.module}/politicas/backup-antigo.json\")}"
+      }
+    },
+    "aws_iam_access_key": {
+      "backup_antigo": {
+        "//": "criada em 2022 para o servidor de backup",
+        "user": "${aws_iam_user.backup_antigo.name}"
+      }
+    }
+  }
+}

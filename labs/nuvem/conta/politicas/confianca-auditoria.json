@@ -1,0 +1,13 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AuditoriaContratada",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::777788889999:root"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}

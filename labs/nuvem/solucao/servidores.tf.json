@@ -1,0 +1,44 @@
+{
+  "resource": {
+    "aws_iam_instance_profile": {
+      "app_loja": {
+        "name": "app-loja",
+        "role": "${aws_iam_role.app_loja.name}"
+      },
+      "backup": {
+        "name": "backup",
+        "role": "${aws_iam_role.backup.name}"
+      }
+    },
+    "aws_instance": {
+      "loja": {
+        "ami": "ami-0123456789abcdef0",
+        "instance_type": "t3.small",
+        "iam_instance_profile": "${aws_iam_instance_profile.app_loja.name}",
+        "metadata_options": {
+          "http_endpoint": "enabled",
+          "http_tokens": "required"
+        }
+      },
+      "backup": {
+        "ami": "ami-0123456789abcdef0",
+        "instance_type": "t3.small",
+        "iam_instance_profile": "${aws_iam_instance_profile.backup.name}",
+        "metadata_options": {
+          "http_endpoint": "enabled",
+          "http_tokens": "required",
+          "http_put_response_hop_limit": 1
+        }
+      }
+    },
+    "aws_lambda_function": {
+      "capas": {
+        "function_name": "jatoba-capas",
+        "role": "${aws_iam_role.funcao_capas.arn}",
+        "runtime": "python3.13",
+        "handler": "capas.gerar",
+        "filename": "capas.zip"
+      }
+    }
+  }
+}

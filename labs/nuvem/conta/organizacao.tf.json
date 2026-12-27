@@ -1,0 +1,12 @@
+{
+  "//": "Na vida real, este arquivo fica em outro projeto, aplicado pela conta de gerenciamento.",
+  "resource": {
+    "aws_organizations_policy": {
+      "limites": {
+        "name": "limites",
+        "type": "SERVICE_CONTROL_POLICY",
+        "content": "${file(\"${path.module}/politicas/limites.json\")}"
+      }
+    }
+  }
+}

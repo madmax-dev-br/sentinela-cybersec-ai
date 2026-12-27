@@ -1,0 +1,151 @@
+import { BrowserLab } from '../types/course';
+
+export const cloudTrailLab: BrowserLab = {
+  id: 'lab-21b',
+  label: '21B',
+  title: 'Doze perguntas sobre uma madrugada',
+  minutes: 50,
+  goal: 'A Cooperativa Buriti é fictícia e usa a conta AWS 222233334444. A rede dela sai pelo intervalo 198.51.100.0/24. O usuário `integra-fiscal` tem uma chave permanente e roda uma tarefa às 3h de Brasília, no servidor 198.51.100.20, com um programa em Python. O papel `manutencao` administra a conta e é usado por Wilma, da TI. A trilha registra só eventos administrativos. São 9h de 10 de dezembro, e você recebeu os eventos da madrugada, resumidos no estilo do CloudTrail. Decida o que cada um significa, o que cortar e o que corrigir.',
+  passCount: 10,
+  document: 'Registro do incidente: Cooperativa Buriti',
+  items: [
+    {
+      title: 'Que horas eram?',
+      prompt: 'O primeiro evento estranho traz `"eventTime": "2026-12-10T02:14:07Z"`. Wilma diz que saiu do trabalho às 18h do dia 9. Que horas eram em Brasília?',
+      options: [
+        '02:14 do dia 10, menos de uma hora antes da tarefa das 3h.',
+        '23:14 do dia 9, quase quatro horas antes da tarefa.',
+        '05:14 do dia 10, pouco depois da tarefa das 3h.',
+      ],
+      correctIndex: 1,
+      explanation: 'O `Z` indica UTC, e Brasília está três horas atrás. Ler o horário como local colocaria o evento perto da tarefa e daria a ele uma explicação falsa. Escreva o fuso em toda linha do tempo.',
+    },
+    {
+      title: 'Quem sou eu?',
+      prompt: '`GetCallerIdentity`, por `IAMUser integra-fiscal`, chave `AKIA...7Q`, de `203.0.113.50`, com `userAgent: aws-cli/2`. Resultado: sucesso. O que isso sugere?',
+      options: [
+        'A tarefa fiscal rodou adiantada, em um servidor reserva da cooperativa.',
+        'A AWS conferiu se a chave ainda era válida antes de renová-la sozinha.',
+        'A chave tem permissão de administração, porque a chamada foi aceita.',
+        'Alguém de fora testou a chave para descobrir a quem ela pertence.',
+      ],
+      correctIndex: 3,
+      explanation: 'O endereço, o horário e o programa são diferentes dos habituais. Essa chamada não exige permissão nenhuma, e por isso é um teste comum de chave achada. O sucesso não prova poder. A AWS não renova chaves permanentes por conta própria, e a cooperativa só tem o servidor 198.51.100.20.',
+    },
+    {
+      title: 'Cinco portas fechadas',
+      prompt: 'Nos 40 segundos seguintes, a mesma chave tenta `ListUsers`, `ListRoles`, `ListBuckets`, `DescribeInstances` e `ListFunctions`. Todas voltam com `AccessDenied`. Como classificar?',
+      options: [
+        'Reconhecimento por alguém que tem a chave; investigar agora.',
+        'Ataque encerrado, porque a permissão mínima barrou as cinco.',
+        'Erro de configuração da tarefa fiscal; avisar o fornecedor.',
+      ],
+      correctIndex: 0,
+      explanation: 'A sequência rápida por serviços sem relação entre si é a busca pelo que a chave alcança. As negativas são boa notícia e não encerram nada: a chave continua válida, e só sabemos o que falhou. A tarefa fiscal nunca precisou listar usuários.',
+    },
+    {
+      title: 'A troca de crachá',
+      prompt: 'Às `02:19Z`: `AssumeRole`, por `integra-fiscal`, de `203.0.113.50`, papel `manutencao`, sessão `teste1`. Sucesso. A resposta traz uma chave que começa com `ASIA`. O que mudou?',
+      options: [
+        'Nada relevante, porque a credencial nova deixa de valer quando a chave antiga é desativada.',
+        'O papel ganhou uma chave permanente, que aparece agora na lista de chaves da conta.',
+        'O invasor tem uma segunda credencial, temporária e bem mais forte que a primeira.',
+      ],
+      correctIndex: 2,
+      explanation: 'O prefixo `ASIA` identifica credenciais temporárias. Ela tem os poderes de `manutencao` e vale até expirar, mesmo que a chave original seja desativada. Papéis não têm chave permanente. A partir daqui, há duas identidades a conter.',
+    },
+    {
+      title: 'Máquinas no meio da noite',
+      prompt: '`RunInstances` às `02:25Z`, em `sa-east-1`, com `sourceIPAddress: autoscaling.amazonaws.com` e `invokedBy` do mesmo serviço. O papel é o vinculado ao serviço de escala. Um colega quer desligar as máquinas. Qual é a leitura mais provável?',
+      options: [
+        'Invasor, porque nenhuma pessoa cria servidores às 23h25.',
+        'Rotina: a escala automática repôs ou acrescentou máquinas.',
+        'Invasor, porque o endereço de origem foi apagado do registro.',
+        'Falha da trilha, que deveria mostrar um endereço numérico.',
+      ],
+      correctIndex: 1,
+      explanation: 'Quando um serviço da AWS age em seu nome, o campo de origem mostra o nome do serviço. Desligar as máquinas derrubaria o site sem tocar no invasor. Confirme no histórico do grupo de escala, porque alguém com `manutencao` também poderia mudar a configuração dele.',
+    },
+    {
+      title: 'Do outro lado do mundo',
+      prompt: '`RunInstances` em `ap-southeast-3`, por `manutencao/teste1`, para dez máquinas com placa de vídeo. `errorCode: Client.UnauthorizedOperation`. A organização tem uma SCP que só permite São Paulo e Virgínia. O que concluir?',
+      options: [
+        'O limite barrou a criação; a sessão segue ativa e exige contenção.',
+        'O papel `manutencao` não é administrador, e por isso o risco é pequeno.',
+        'O evento é ruído, porque a cooperativa não usa essa região.',
+      ],
+      correctIndex: 0,
+      explanation: 'O pedido combina com mineração paga pela vítima. A SCP segurou esse passo, mas a mesma sessão pode agir nas regiões permitidas. A negativa veio do limite da organização e não diz nada sobre o papel. Uma região que ninguém usa é um ótimo motivo de alerta.',
+    },
+    {
+      title: 'O balde dos cooperados',
+      prompt: 'Três eventos de `manutencao/teste1` no balde `buriti-cooperados`: `PutBucketPolicy` com `AccessDenied`; `DeleteBucketPublicAccessBlock` com sucesso; `PutBucketPolicy` com sucesso, desta vez com `"Principal": "*"`. O bloqueio da **conta** não estava ligado. O que aconteceu?',
+      options: [
+        'O bloqueio impediu a exposição, como mostra a primeira resposta.',
+        'O balde ficou público, mas só para quem já tem uma conta na AWS.',
+        'O invasor tirou o bloqueio do balde e, em seguida, o tornou público.',
+        'A política foi aceita e continua sem efeito até alguém aprová-la.',
+      ],
+      correctIndex: 2,
+      explanation: 'A primeira tentativa bateu no bloqueio. Com poderes de administração, bastou removê-lo e repetir. Leia sempre a sequência, e não um evento isolado. `"Principal": "*"` inclui quem não tem conta, e a política vale assim que é gravada. O bloqueio na conta exigiria mais um passo, e uma SCP poderia proibir os dois.',
+    },
+    {
+      title: 'Leram os arquivos?',
+      prompt: 'O balde ficou aberto das `02:31Z` até as `12:05Z`, quando você restaurou o bloqueio. A diretoria pergunta se alguém baixou os dados. A trilha não mostra nenhum `GetObject`. O que responder?',
+      options: [
+        '"Ninguém baixou: a trilha não registrou nenhuma leitura naquele período."',
+        '"Não dá para saber: a trilha não registrava leituras. Vamos procurar outras fontes."',
+        '"Com certeza baixaram, porque o balde ficou público por mais de nove horas seguidas."',
+      ],
+      correctIndex: 1,
+      explanation: 'Sem eventos de dados, a ausência de `GetObject` não prova nada. Veja se havia log de acesso do balde e o que mostram as métricas e a cobrança de transferência. Enquanto a dúvida existir, a avaliação sobre dados pessoais considera a exposição possível. Afirmar a cópia também iria além das evidências.',
+    },
+    {
+      title: 'Uma chave de presente',
+      prompt: '`CreateAccessKey`, por `manutencao/teste1`, com `userName: wilma.ti`. Sucesso. Wilma não pediu chave nenhuma. Qual é o objetivo, e o que fazer?',
+      options: [
+        'Derrubar o acesso de Wilma; basta avisá-la para trocar a senha.',
+        'Testar permissões; a chave some quando a sessão `teste1` expirar.',
+        'Renovar a chave antiga de Wilma; basta conferir se ela funciona.',
+        'Manter um acesso próprio; desativar a chave e ver o que ela fez.',
+      ],
+      correctIndex: 3,
+      explanation: 'É persistência: a chave nova é permanente e sobrevive ao fim da sessão e à troca da senha. Procure também outros usuários, papéis, funções e relações de confiança criados ou alterados por `teste1`. Cada um pode ser outra porta de volta.',
+    },
+    {
+      title: 'Cortar os acessos',
+      prompt: 'São 9h15, e o invasor pode estar ativo. A tarefa fiscal só roda às 3h. Wilma está ao seu lado e pode assumir o papel de novo. Qual conjunto de ações contém o caso agora?',
+      options: [
+        'Desativar a chave de `integra-fiscal` e aguardar as sessões expirarem.',
+        'Apagar o papel `manutencao` e o usuário `wilma.ti`, e recriar os dois amanhã.',
+        'Desativar as duas chaves e negar as sessões de `manutencao` emitidas até agora.',
+        'Bloquear `203.0.113.50` nos grupos de segurança de todas as máquinas da conta.',
+      ],
+      correctIndex: 2,
+      explanation: 'São três credenciais: a chave original, a chave criada e a sessão do papel. A negação por data de emissão derruba `teste1` e permite que Wilma entre de novo. Só a primeira chave deixaria duas portas. Apagar tudo destrói contexto e prejudica o trabalho. Grupos de segurança não filtram chamadas à API da nuvem.',
+    },
+    {
+      title: 'Por que ele conseguiu subir?',
+      prompt: 'A confiança do papel `manutencao` aceita `"AWS": "arn:aws:iam::222233334444:root"`. A política de `integra-fiscal` permite `sts:AssumeRole` em `*`. Qual correção fecha o caminho?',
+      options: [
+        'Confiar só na identidade de Wilma, com MFA, e tirar `sts:AssumeRole` da integração.',
+        'Trocar a senha do usuário raiz, já que o papel confia nele, e ligar o MFA da raiz.',
+        'Reduzir a duração da sessão de `manutencao` para uma hora e manter o restante.',
+      ],
+      correctIndex: 0,
+      explanation: 'Apesar do nome, esse `root` representa a **conta inteira**: qualquer identidade dela com permissão de assumir papéis passa. Estreitar a confiança e retirar a permissão fecha os dois lados. O usuário raiz não participou. Uma sessão mais curta reduz o prazo e mantém o caminho aberto.',
+    },
+    {
+      title: 'Para não acontecer de novo',
+      prompt: 'A chave de `integra-fiscal` tinha quatro anos e estava em um arquivo de configuração, copiado para o computador de um fornecedor. O servidor fica na sede da cooperativa. Qual plano resolve a causa e melhora a detecção?',
+      options: [
+        'Criar uma chave nova, guardá-la no mesmo arquivo e trocá-la a cada 90 dias.',
+        'Usar credenciais temporárias por certificado e alertar sobre uso fora da rede.',
+        'Mover o arquivo para uma pasta oculta e alertar quando a tarefa fiscal falhar.',
+        'Dar à integração o papel `manutencao`, para dispensar a chave, e revisar todo mês.',
+      ],
+      correctIndex: 1,
+      explanation: 'Servidores fora da nuvem também podem obter credenciais temporárias; na AWS, um caminho é o IAM Roles Anywhere, que usa certificados. O alerta de uso fora da rede teria disparado no `GetCallerIdentity`, 17 minutos antes de o balde abrir. Trocar a chave no mesmo lugar repete o problema, e o papel de administração o aumenta.',
+    },
+  ],
+};

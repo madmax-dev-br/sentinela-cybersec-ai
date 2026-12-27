@@ -1,0 +1,12 @@
+name: sentinela-nuvem
+services:
+  nuvem:
+    build: .
+    container_name: sentinela-nuvem
+    init: true
+    # Sem rede: nada aqui fala com um provedor de verdade.
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./conta:/conta:ro

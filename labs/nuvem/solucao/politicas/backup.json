@@ -1,0 +1,29 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListaOrigem",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": [
+        "arn:aws:s3:::jatoba-livros",
+        "arn:aws:s3:::jatoba-pedidos"
+      ]
+    },
+    {
+      "Sid": "LeOrigem",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:aws:s3:::jatoba-livros/*",
+        "arn:aws:s3:::jatoba-pedidos/*"
+      ]
+    },
+    {
+      "Sid": "GravaCopias",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::jatoba-copias/*"
+    }
+  ]
+}

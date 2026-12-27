@@ -1,0 +1,61 @@
+{
+  "resource": {
+    "aws_s3_bucket": {
+      "site": {
+        "bucket": "jatoba-site"
+      },
+      "livros": {
+        "bucket": "jatoba-livros"
+      },
+      "pedidos": {
+        "bucket": "jatoba-pedidos"
+      },
+      "copias": {
+        "bucket": "jatoba-copias"
+      },
+      "registros": {
+        "bucket": "jatoba-registros"
+      }
+    },
+    "aws_s3_bucket_public_access_block": {
+      "site": {
+        "bucket": "${aws_s3_bucket.site.id}",
+        "block_public_acls": true,
+        "ignore_public_acls": true,
+        "block_public_policy": true,
+        "restrict_public_buckets": true
+      },
+      "livros": {
+        "bucket": "${aws_s3_bucket.livros.id}",
+        "block_public_acls": false,
+        "ignore_public_acls": false,
+        "block_public_policy": false,
+        "restrict_public_buckets": false
+      },
+      "pedidos": {
+        "bucket": "${aws_s3_bucket.pedidos.id}",
+        "block_public_acls": true,
+        "ignore_public_acls": true,
+        "block_public_policy": true,
+        "restrict_public_buckets": true
+      },
+      "registros": {
+        "bucket": "${aws_s3_bucket.registros.id}",
+        "block_public_acls": true,
+        "ignore_public_acls": true,
+        "block_public_policy": true,
+        "restrict_public_buckets": true
+      }
+    },
+    "aws_s3_bucket_policy": {
+      "site": {
+        "bucket": "${aws_s3_bucket.site.id}",
+        "policy": "${file(\"${path.module}/politicas/balde-site.json\")}"
+      },
+      "livros": {
+        "bucket": "${aws_s3_bucket.livros.id}",
+        "policy": "${file(\"${path.module}/politicas/balde-livros.json\")}"
+      }
+    }
+  }
+}
