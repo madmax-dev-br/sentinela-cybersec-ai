@@ -37,6 +37,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ progress, onNaviga
     { label: 'Ética, Autorização & Lei', pct: calcDomainPct(['mod-12']) },
     { label: 'Linux, Windows & Terminal', pct: calcDomainPct(['mod-13']) },
     { label: 'Redes na Prática', pct: calcDomainPct(['mod-14']) },
+    { label: 'Risco & Modelagem de Ameaças', pct: calcDomainPct(['mod-17']) },
     { label: 'Zero Trust, Redes & PQC', pct: calcDomainPct(['mod-01', 'mod-02']) },
     { label: 'Identidade & Active Directory', pct: calcDomainPct(['mod-11']) },
     {
