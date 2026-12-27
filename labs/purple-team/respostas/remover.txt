@@ -1,0 +1,4 @@
+# Uma remoção por linha: identificador | motivo
+# O motivo é obrigatório: é ele que vai para o pedido de mudança.
+# Exemplo (apague o # para valer):
+# R00 | o projeto que precisava desta permissão terminou

@@ -1,0 +1,10 @@
+R10 | a pasta das contas administrativas sai da pasta que o suporte controla
+R25 | administradores do domínio deixam de entrar em estações comuns
+R27 | o nome do titular passa a vir do diretório e não do pedido
+R30 | o piloto acabou e nenhum modelo aceita nome escolhido por quem pede
+R38 | a delegação restrita da R37 já atende o portal
+R43 | o controlador fica só com a política própria dele
+R44 | o fornecedor saiu e modelos de certificado são assunto do nível 0
+R48 | a coleta usa agentes e não precisa administrar nada
+R54 | a conta que replica o diretório vai para uma pasta do nível 0
+R62 | a imagem do controlador fica só no cofre separado

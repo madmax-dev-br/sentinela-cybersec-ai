@@ -1,0 +1,11 @@
+services:
+  niveis:
+    build: .
+    container_name: sentinela-niveis
+    # Sem rede: o diretório é um arquivo de dados, e nada é atacado.
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./respostas:/respostas:ro
