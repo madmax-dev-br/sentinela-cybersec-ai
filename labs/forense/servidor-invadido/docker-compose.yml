@@ -1,0 +1,9 @@
+services:
+  forense:
+    build: .
+    container_name: sentinela-forense
+    init: true
+    # Sem rede: a análise usa só a imagem de disco.
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
