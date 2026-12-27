@@ -1,0 +1,14 @@
+name: sentinela-criptografia
+services:
+  mtls:
+    build: .
+    container_name: sentinela-mtls
+    init: true
+    # Sem rede externa: servidor e clientes conversam só dentro do container.
+    network_mode: none
+    volumes:
+      - ./trabalho:/trabalho:ro
+    healthcheck:
+      test: ["CMD", "openssl", "version"]
+      interval: 1s
+      retries: 30
