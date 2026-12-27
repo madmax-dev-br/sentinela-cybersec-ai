@@ -10,7 +10,7 @@ Plataforma interativa completa de **Cibersegurança Moderna com foco em Seguran�
 - **Laboratórios de redes em Docker** ([`labs/redes/`](labs/redes/)): investigação de um túnel DNS em uma captura e segmentação de três zonas, com verificação automática e solução.
 - **[labs/programacao](labs/programacao/)**: achar uma chave no histórico do Git, trocá-la, revogá-la, limpar o repositório e impedir a repetição com um hook (B3B, Docker, ~340 MB); e o analisador de força bruta pronto para executar depois do laboratório do site (B3A, Python 3).
 - **Laboratório de criptografia em Docker** ([`labs/criptografia/`](labs/criptografia/)): criar uma autoridade certificadora, ligar o mTLS em um nginx e provar quem fica de fora (B4B, ~210 MB), com verificação automática e solução.
-- **[labs/vulnerabilidades](labs/vulnerabilidades/)**: validar à mão os seis achados de uma varredura, separar falhas reais de alarmes falsos e achar o serviço que a ferramenta não viu (13A, Docker, ~225 MB).
+- **Laboratório de vulnerabilidades em Docker** ([`labs/vulnerabilidades/`](labs/vulnerabilidades/)): validar à mão os seis achados de uma varredura, separar falhas reais de alarmes falsos e achar o serviço que a ferramenta não viu (13A, Docker, ~225 MB).
 - **Laboratório de Segurança em IA**: Prompt Injection, Trace visual de Indirect IPI (EchoLeak), Inspetor MCP Tool Poisoning / Rug Pull, Calibrador de Guardrails (ASR vs FPR) e Auditoria Interativa de Código.
 - **138 Flashcards com Repetição Espaçada (SM-2)**: Fichas 3D com atalhos de teclado e criação de cartões próprios.
 - **Exame de Certificação (34 cenários) + Certificado imprimível**.
