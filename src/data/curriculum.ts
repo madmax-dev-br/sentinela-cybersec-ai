@@ -2,6 +2,7 @@ import { CourseModule, Lesson } from '../types/course';
 import { curriculumPart1 } from './curriculumPart1';
 import { curriculumPart2 } from './curriculumPart2';
 import { identityModule } from './curriculumIdentity';
+import { endpointModule } from './curriculumEndpoint';
 import { vulnModule } from './curriculumVuln';
 import { ethicsModule } from './curriculumEthics';
 import { systemsModule } from './curriculumSystems';
@@ -22,6 +23,7 @@ export const courseModules: CourseModule[] = [
   ...curriculumPart1,
   ...curriculumPart2,
   identityModule,
+  endpointModule,
   vulnModule,
 ];
 

@@ -1,0 +1,16 @@
+name: sentinela-endpoint
+services:
+  servidor:
+    build: .
+    container_name: sentinela-endpoint
+    hostname: pedidos-01
+    init: true
+    # Sem rede: o servidor só conversa consigo mesmo.
+    network_mode: none
+    mem_limit: 256m
+    volumes:
+      - ./correcao:/correcao:ro
+    healthcheck:
+      test: ["CMD", "test", "-f", "/run/servicos/pronto"]
+      interval: 1s
+      retries: 30
