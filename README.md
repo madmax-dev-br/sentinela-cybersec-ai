@@ -28,7 +28,7 @@ Plataforma interativa completa de **Cibersegurança Moderna com foco em Seguran�
 - **278 Flashcards com Repetição Espaçada (SM-2)**: Fichas 3D com atalhos de teclado e criação de cartões próprios.
 - **Exame de Certificação (60 questões, 80 minutos) + Certificado imprimível**, com a prova salva no navegador para continuar depois.
 - **Tema claro e escuro**, com a trilha do curso dividida em sete etapas e um botão que leva à próxima aula.
-- **Login com o Google (opcional)** para levar o progresso a outro aparelho. Precisa de um projeto do Firebase: veja [`docs/login-google.md`](docs/login-google.md).
+- **Login com o Google (opcional)** para levar o progresso a outro aparelho. Usa o Firebase; a configuração está em [`docs/login-google.md`](docs/login-google.md).
 - **Checklist de Segurança de IA em Produção** (exportável em `.md`) + Manual de Comandos CLI.
 
 ## Executar localmente

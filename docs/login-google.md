@@ -1,6 +1,6 @@
 # Ligar o login com o Google
 
-O site já tem o login pronto. Falta um projeto do Firebase, que só quem cuida do site pode criar. Enquanto ele não existe, o botão **Entrar** não aparece e o progresso fica só no navegador.
+O login deste site usa o projeto `sentinela-curso` do Firebase, já configurado em [`src/cloud/config.ts`](../src/cloud/config.ts). Os passos abaixo servem para refazer a configuração ou usar outro projeto, por exemplo em uma cópia do site. Se `productionConfig` for `null`, o botão **Entrar** não aparece e o progresso fica só no navegador.
 
 O plano gratuito do Firebase (Spark) basta para começar e não pede cartão.
 
@@ -26,7 +26,7 @@ Não pule as regras: são elas que impedem uma pessoa de ler ou mudar o progress
 ## 4. Colocar a configuração no site
 
 1. Em **Project settings**, **General**, registre um app da Web. Não precisa do Firebase Hosting.
-2. O console mostra um bloco `firebaseConfig`. Copie os valores para [`src/cloud/config.ts`](../src/cloud/config.ts), no lugar de `null`:
+2. O console mostra um bloco `firebaseConfig`. Copie os valores para [`src/cloud/config.ts`](../src/cloud/config.ts), no lugar dos atuais:
 
 ```ts
 const productionConfig: FirebaseOptions | null = {
