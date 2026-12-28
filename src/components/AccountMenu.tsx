@@ -77,7 +77,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ cloud, onSignedOut }) 
       </button>
 
       {open && (
-        <div className="absolute right-0 top-12 z-50 w-[min(21rem,calc(100vw-2rem))] panel p-5 space-y-4 shadow-xl">
+        <div className="fixed inset-x-4 top-[4.25rem] sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-84 z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto panel p-5 space-y-4 shadow-xl">
           {user ? (
             <>
               <div>
