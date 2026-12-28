@@ -7,7 +7,8 @@ export type NavSection =
   | 'ai-playground'
   | 'flashcards'
   | 'exam'
-  | 'cheatsheet';
+  | 'cheatsheet'
+  | 'privacy';
 
 export type TrackCategory =
   | 'fundamentos'

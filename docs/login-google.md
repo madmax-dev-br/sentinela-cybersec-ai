@@ -46,7 +46,7 @@ Esses valores são públicos e podem ir para o GitHub. Nunca coloque no reposit�
 - **No Firebase:** nome, e-mail e foto da conta do Google (no Authentication) e um documento por pessoa com aulas concluídas, pontos, flashcards, checklist, desafios e nota do exame.
 - **Só no navegador:** prova pausada, último gabarito, etapas dos laboratórios de terminal e tema.
 
-Quem estuda pode apagar a conta e o progresso da nuvem pelo menu da conta. Como você passa a guardar dados pessoais, publique também um aviso de privacidade com um contato.
+Quem estuda pode apagar a conta e o progresso da nuvem pelo menu da conta. O aviso de privacidade fica em [`src/components/PrivacyView.tsx`](../src/components/PrivacyView.tsx) e abre em `#privacidade`. Se mudar o que é guardado, o contato ou a região do banco, atualize o aviso e a data dele.
 
 ## Testar sem projeto
 

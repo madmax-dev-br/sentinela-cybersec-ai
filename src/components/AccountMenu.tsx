@@ -160,7 +160,9 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ cloud, onSignedOut }) 
                 Entrar com o Google
               </button>
               <p className="text-sm text-soft leading-relaxed">
-                O curso recebe seu nome, e-mail e foto do Google e guarda seu progresso no Firebase, do Google. Você pode apagar tudo por este menu. Entrar é opcional.
+                O curso recebe seu nome, e-mail e foto do Google e guarda seu progresso no Firebase, do Google. Você pode apagar tudo por este menu. Entrar é opcional. Ao entrar, você
+                concorda com o uso descrito no{' '}
+                <a href="#privacidade" onClick={() => setOpen(false)} className="text-link underline underline-offset-2">Aviso de privacidade</a>.
               </p>
             </>
           )}

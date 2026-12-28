@@ -14,9 +14,14 @@ import { AiPlaygroundView } from './components/AiPlaygroundView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { ExamAndCertView } from './components/ExamAndCertView';
 import { CheatsheetView } from './components/CheatsheetView';
+import { PrivacyView } from './components/PrivacyView';
+
+/** O aviso de privacidade tem endereço próprio, para poder ser enviado como link. */
+const PRIVACY_HASH = '#privacidade';
+const atPrivacy = () => window.location.hash === PRIVACY_HASH;
 
 export function App() {
-  const [section, setSection] = useState<NavSection>('dashboard');
+  const [section, setSection] = useState<NavSection>(() => (atPrivacy() ? 'privacy' : 'dashboard'));
   const [navPayload, setNavPayload] = useState<string | undefined>(undefined);
   // Muda a cada navegação: clicar em "Currículo" com uma aula aberta volta para a lista.
   const [navCount, setNavCount] = useState(0);
@@ -28,6 +33,16 @@ export function App() {
 
   useEffect(() => applyTheme(theme), [theme]);
   useEffect(() => followSystemTheme(setTheme), []);
+
+  useEffect(() => {
+    const onHash = () => {
+      setSection((prev) => (atPrivacy() ? 'privacy' : prev === 'privacy' ? 'dashboard' : prev));
+      setNavPayload(undefined);
+      setMobileMenuOpen(false);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   useEffect(() => {
     saveProgress(progress);
@@ -45,6 +60,7 @@ export function App() {
   };
 
   const handleNavigate = (target: NavSection, payload?: string) => {
+    if (atPrivacy()) history.replaceState(null, '', window.location.pathname + window.location.search);
     setSection(target);
     setNavPayload(payload);
     setNavCount((n) => n + 1);
@@ -316,12 +332,14 @@ export function App() {
             onToggleChecklistItem={handleToggleChecklistItem}
           />
         )}
+        {section === 'privacy' && <PrivacyView />}
       </main>
 
       <footer className="border-t border-line py-8 mt-12 no-print">
-        <p className="max-w-[1200px] mx-auto px-4 sm:px-6 text-sm text-soft">
-          Sentinela, curso aberto de cibersegurança e segurança de IA. Edição de 2026.
-        </p>
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 text-sm text-soft flex flex-wrap justify-between gap-x-6 gap-y-3">
+          <p>Sentinela, curso aberto de cibersegurança e segurança de IA. Edição de 2026.</p>
+          <a href={PRIVACY_HASH} className="text-link underline underline-offset-2">Aviso de privacidade</a>
+        </div>
       </footer>
 
       {/* Aviso rápido */}

@@ -2,8 +2,11 @@ import { UserProgress } from '../types/course';
 
 const STORAGE_KEY = 'aegis_ai_cybersec_academy_v1';
 
+/** A data no fuso de quem estuda. Em UTC, no Brasil o dia viraria às 21h. */
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  const d = new Date();
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 }
 
 export const DEFAULT_STUDENT_NAME = 'Especialista Cyber AI';
@@ -33,6 +36,8 @@ export function normalizeProgress(parsed: Partial<UserProgress>): UserProgress {
     const prevDate = new Date(merged.lastActiveDate + 'T00:00:00');
     const currDate = new Date(today + 'T00:00:00');
     const diffDays = Math.round((currDate.getTime() - prevDate.getTime()) / (24 * 60 * 60 * 1000));
+    // Um dia à frente: foi salvo em UTC por uma versão antiga ou em outro fuso. Esse dia já foi contado.
+    if (diffDays === -1) return merged;
     merged.streakDays = diffDays === 1 ? merged.streakDays + 1 : 1;
     merged.lastActiveDate = today;
   }
